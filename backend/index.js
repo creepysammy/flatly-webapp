@@ -9,6 +9,9 @@ const verificaToken = require('./middleware/verificaToken');
 const crypto = require('crypto');
 const verificaAppartenenza = require('./middleware/appartenenza');
 const { limiterInvito } = require('./middleware/ratelimit');
+const finanzeRoutes = require('./routes/finanze');
+const inventarioRoutes = require('./routes/inventario');
+const sondaggiRoutes = require('./routes/sondaggi');
 
 const app = express();
 
@@ -248,6 +251,10 @@ app.get('/api/appartamenti/mio', verificaToken, verificaAppartenenza, async (req
     res.status(500).json({ errore: 'Errore interno del server.' });
   }
 });
+
+app.use('/api', finanzeRoutes);
+app.use('/api', inventarioRoutes);
+app.use('/api', sondaggiRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server Flatly avviato su http://localhost:${PORT}`);
