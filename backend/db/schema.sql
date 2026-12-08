@@ -54,3 +54,41 @@ CREATE TABLE IF NOT EXISTS rimborsi (
     creato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     CHECK (da_uid <> a_uid)
 );
+
+CREATE TABLE IF NOT EXISTS inventario (
+    id SERIAL PRIMARY KEY,
+    appartamento_id INTEGER NOT NULL REFERENCES appartamenti(id) ON DELETE CASCADE,
+    nome_prodotto VARCHAR(150) NOT NULL CHECK (LENGTH(TRIM(nome_prodotto)) > 0),
+    stato VARCHAR(20) NOT NULL DEFAULT 'disponibile' CHECK (stato IN ('disponibile', 'in_esaurimento', 'esaurito')),
+    creato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    aggiornato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_inventario_nome_unico
+    ON inventario (appartamento_id, LOWER(TRIM(nome_prodotto)));
+
+CREATE TABLE IF NOT EXISTS sondaggi (
+    id SERIAL PRIMARY KEY,
+    appartamento_id INTEGER NOT NULL REFERENCES appartamenti(id) ON DELETE CASCADE,
+    domanda VARCHAR(300) NOT NULL CHECK (LENGTH(TRIM(domanda)) > 0),
+    creato_da VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    scade_il TIMESTAMP WITH TIME ZONE NOT NULL,
+    stato VARCHAR(20) NOT NULL DEFAULT 'attivo' CHECK (stato IN ('attivo', 'chiuso')),
+    chiuso_il TIMESTAMP WITH TIME ZONE,
+    creato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS sondaggi_opzioni (
+    id SERIAL PRIMARY KEY,
+    sondaggio_id INTEGER NOT NULL REFERENCES sondaggi(id) ON DELETE CASCADE,
+    testo VARCHAR(200) NOT NULL CHECK (LENGTH(TRIM(testo)) > 0)
+);
+
+CREATE TABLE IF NOT EXISTS voti (
+    sondaggio_id INTEGER NOT NULL REFERENCES sondaggi(id) ON DELETE CASCADE,
+    utente_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    opzione_id INTEGER NOT NULL REFERENCES sondaggi_opzioni(id) ON DELETE CASCADE,
+    chiave_richiesta VARCHAR(64) UNIQUE,
+    votato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    PRIMARY KEY (sondaggio_id, utente_uid)
+);
