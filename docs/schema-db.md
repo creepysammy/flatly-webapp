@@ -1,6 +1,6 @@
 # Schema del Database – Flatly (PostgreSQL)
 
-Schema relazionale aggiornato alla Settimana 4 (`backend/db/schema.sql`).
+Schema relazionale aggiornato alla Settimana 5 Schema completo (`backend/db/schema.sql`).
 
 ## Diagramma ER
 
@@ -92,6 +92,27 @@ erDiagram
         timestamptz votato_il
     }
 
+        faccende {
+        serial id PK
+        int appartamento_id FK
+        varchar nome
+        text descrizione
+        varchar ricorrenza
+        varchar assegnatario_uid FK
+        timestamptz data_scadenza
+        varchar creato_da FK
+        timestamptz creato_il
+    }
+
+    faccende_completamenti {
+        serial id PK
+        int faccenda_id FK
+        varchar utente_uid FK
+        timestamptz completato_il
+        varchar chiave_richiesta UK
+    }
+
+
     utenti ||--o| membri_appartamento : "appartiene a (max 1 casa)"
     appartamenti ||--o{ membri_appartamento : "contiene"
     utenti ||--o{ appartamenti : "crea"
@@ -112,6 +133,12 @@ erDiagram
     sondaggi ||--o{ voti : "raccoglie"
     sondaggi_opzioni ||--o{ voti : "riceve"
     utenti ||--o{ voti : "esprime (max 1 per sondaggio)"
+
+    appartamenti ||--o{ faccende : "programma"
+    utenti ||--o{ faccende : "ha turno / crea"
+    faccende ||--o{ faccende_completamenti : "registra storico"
+    utenti ||--o{ faccende_completamenti : "completa"
+
 ```
 
 ## Scelte progettuali e vincoli principali
@@ -121,3 +148,5 @@ erDiagram
 - **Idempotenza (`RNF3.2`):** `chiave_richiesta` è `UNIQUE` su `spese`, `rimborsi` e `voti`.
 - **Lista della spesa integrata:** i prodotti "Da Comprare" sono le righe di `inventario` con `stato = 'esaurito'`; l'indice univoco su `(appartamento_id, LOWER(TRIM(nome_prodotto)))` impedisce duplicati case-insensitive nella stessa casa.
 - **Voto unico garantito dal DB:** la chiave primaria composta `(sondaggio_id, utente_uid)` su `voti` impedisce il doppio voto.
+- **Idempotenza completamento faccende:** `faccende_completamenti.chiave_richiesta` è `UNIQUE NOT NULL` per evitare doppi passaggi di turno in caso di ritentativi di rete.
+- **Indici prestazionali (`RNF2.1`):** indici dedicati su `appartamento_id`, `utente_uid`, `assegnatario_uid` e `faccenda_id` per velocizzare le query aggregate di dashboard, notifiche e saldi.

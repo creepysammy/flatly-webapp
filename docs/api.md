@@ -551,3 +551,247 @@ Registra il voto dell'utente corrente (uno solo per sondaggio) con protezione an
   - `404 Not Found`: sondaggio inesistente.
   - `409 Conflict`: l'utente ha già votato a questo sondaggio (oppure `chiave_richiesta` usata altrove).
 ```
+---
+
+## 23. Elenco faccende e storico completamenti
+Restituisce tutte le faccende della casa ordinate per scadenza (con flag `scaduta`, `puo_completare` e dati dell'ultimo completamento) insieme agli ultimi 30 completamenti registrati.
+
+- **Metodo e URL:** `GET /api/faccende`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "faccende": [
+    {
+      "id": 1,
+      "appartamento_id": 1,
+      "nome": "Pulizia cucina",
+      "descrizione": "Piano cottura e lavello",
+      "ricorrenza": "settimanale",
+      "assegnatario_uid": "abc123xyz",
+      "assegnatario_nome": "Mario",
+      "assegnatario_cognome": "Rossi",
+      "data_scadenza": "2026-12-23T18:00:00.000Z",
+      "creato_da": "abc123xyz",
+      "creato_il": "2026-12-16T18:00:00.000Z",
+      "ultimo_completamento_il": null,
+      "ultimo_completato_da_uid": null,
+      "ultimo_completato_da_nome": null,
+      "ultimo_completato_da_cognome": null,
+      "scaduta": false,
+      "puo_completare": true
+    }
+  ],
+  "storico_completamenti": [
+    {
+      "id": 5,
+      "faccenda_id": 1,
+      "faccenda_nome": "Pulizia cucina",
+      "utente_uid": "abc123xyz",
+      "nome": "Mario",
+      "cognome": "Rossi",
+      "completato_il": "2026-12-16T18:30:00.000Z"
+    }
+  ]
+}
+```
+- **Errori possibili:** `401 Unauthorized`, `403 Forbidden`, `500 Internal Server Error`.
+
+---
+
+## 24. Crea una nuova faccenda ricorrente
+Crea una faccenda assegnandola inizialmente a chi la inserisce e calcolando la prima scadenza in base alla ricorrenza (`giornaliera` +1 giorno, `settimanale` +7 giorni, `mensile` +1 mese di calendario).
+
+- **Metodo e URL:** `POST /api/faccende`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "nome": "Pulizia cucina",
+  "descrizione": "Piano cottura e lavello",
+  "ricorrenza": "settimanale"
+}
+```
+- **Risposta `201 Created`:** oggetto faccenda appena creato.
+- **Errori possibili:**
+  - `400 Bad Request`: nome vuoto o oltre 150 caratteri, descrizione non testuale o ricorrenza non valida.
+  - `401 Unauthorized`, `403 Forbidden`.
+
+---
+
+## 25. Completa una faccenda e passa il turno
+Registra il completamento in transazione SQL con protezione anti-duplicato (`chiave_richiesta`), sposta l'assegnatario al membro successivo in ordine di ingresso in casa e ricalcola la nuova `data_scadenza`. Consentito solo a chi è di turno oppure all'Amministratore.
+
+- **Metodo e URL:** `POST /api/faccende/:id/completa`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "chiave_richiesta": "880e8400-e29b-41d4-a716-446655440444"
+}
+```
+- **Risposte di successo:**
+  - `201 Created`: completamento registrato e turno avanzato (`{ "faccenda": {...}, "completamento": {...} }`).
+  - `200 OK`: ritentativo con stessa `chiave_richiesta` già registrata dallo stesso utente (idempotente, il turno non avanza due volte).
+- **Errori possibili:**
+  - `400 Bad Request`: ID non valido o `chiave_richiesta` mancante.
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: faccenda di un'altra casa oppure utente non di turno (e non admin).
+  - `404 Not Found`: faccenda inesistente.
+  - `409 Conflict`: `chiave_richiesta` già usata per un altro completamento.
+
+---
+
+## 26. Elimina una faccenda
+Rimuove definitivamente una faccenda e il relativo storico completamenti.
+
+- **Metodo e URL:** `DELETE /api/faccende/:id`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "messaggio": "Faccenda eliminata con successo.",
+  "id": 1
+}
+```
+- **Errori possibili:** `400`, `401`, `403` (faccenda di un'altra casa), `404`.
+
+---
+
+## 27. Notifiche in-app
+Restituisce le notifiche attive per l'utente corrente: faccende di turno scadute (`faccenda_scaduta`, `urgente: true`), faccende di turno in scadenza entro 24 ore (`faccenda_in_scadenza`) e prodotti esauriti della casa (`prodotto_esaurito`).
+
+- **Metodo e URL:** `GET /api/notifiche`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "notifiche": [
+    {
+      "tipo": "faccenda_scaduta",
+      "titolo": "Pulire bagno",
+      "messaggio": "Faccenda scaduta: tocca a te completarla.",
+      "riferimento_id": 2,
+      "link": "/faccende.html",
+      "urgente": true,
+      "data": "2026-12-16T15:00:00.000Z"
+    },
+    {
+      "tipo": "prodotto_esaurito",
+      "titolo": "Detersivo piatti",
+      "messaggio": "Prodotto esaurito: aggiunto alla lista Da Comprare.",
+      "riferimento_id": 7,
+      "link": "/inventario.html",
+      "urgente": false,
+      "data": "2026-12-16T17:20:00.000Z"
+    }
+  ],
+  "conteggi": {
+    "faccende": 1,
+    "prodotti_esauriti": 1,
+    "totale": 2
+  }
+}
+```
+- **Errori possibili:** `401 Unauthorized`, `403 Forbidden`, `500 Internal Server Error`.
+
+---
+
+## 28. Dashboard aggregata (Home)
+Raccoglie in un'unica chiamata HTTP tutti i dati necessari alla schermata principale (`RNF2.1`): dettagli casa, saldo personale, prossime faccende assegnate all'utente, prodotti da comprare, conteggio sondaggi attivi/da votare e notifiche.
+
+- **Metodo e URL:** `GET /api/dashboard`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "appartamento": {
+    "id": 1,
+    "nome": "Casa Milano",
+    "codice_invito": "A1B2C3D4",
+    "numero_membri": 3,
+    "mio_ruolo": "admin"
+  },
+  "finanze": {
+    "saldo_centesimi": 333,
+    "totale_pagato_centesimi": 1000,
+    "totale_dovuto_centesimi": 334,
+    "rimborsi_inviati_centesimi": 0,
+    "rimborsi_ricevuti_centesimi": 333
+  },
+  "faccende": {
+    "mie_prossime": [
+      {
+        "id": 1,
+        "nome": "Pulizia cucina",
+        "ricorrenza": "settimanale",
+        "data_scadenza": "2026-12-23T18:00:00.000Z",
+        "scaduta": false
+      }
+    ],
+    "in_scadenza_o_scadute_count": 0
+  },
+  "inventario": {
+    "da_comprare_count": 1,
+    "da_comprare": [
+      {
+        "id": 7,
+        "nome_prodotto": "Detersivo piatti",
+        "aggiornato_il": "2026-12-16T17:20:00.000Z"
+      }
+    ]
+  },
+  "sondaggi": {
+    "attivi_count": 1,
+    "da_votare_count": 1
+  },
+  "notifiche": [],
+  "notifiche_count": 1
+}
+```
+- **Errori possibili:** `401 Unauthorized`, `403 Forbidden`, `500 Internal Server Error`.
+
+---
+
+## 29. Rinomina appartamento (solo Admin)
+Permette all'Amministratore di cambiare il nome dell'appartamento.
+
+- **Metodo e URL:** `PATCH /api/appartamenti/mio`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa + ruolo `admin`)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "nome": "Casa Navigli"
+}
+```
+- **Risposta `200 OK`:**
+```json
+{
+  "id": 1,
+  "nome": "Casa Navigli",
+  "codice_invito": "A1B2C3D4"
+}
+```
+- **Errori possibili:**
+  - `400 Bad Request`: nome vuoto o oltre 100 caratteri.
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: utente senza casa oppure ruolo diverso da `admin`.
+
+---
+
+## 30. Rigenera codice invito (solo Admin)
+Genera un nuovo codice invito univoco a 8 caratteri esadecimali invalidando immediatamente il precedente.
+
+- **Metodo e URL:** `POST /api/appartamenti/mio/rigenera-codice`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa + ruolo `admin`)
+- **Risposta `200 OK`:**
+```json
+{
+  "id": 1,
+  "nome": "Casa Navigli",
+  "codice_invito": "9F8E7D6C"
+}
+```
+- **Errori possibili:**
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: utente senza casa oppure ruolo diverso da `admin`.
