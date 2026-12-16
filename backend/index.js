@@ -13,9 +13,15 @@ const finanzeRoutes = require('./routes/finanze');
 const inventarioRoutes = require('./routes/inventario');
 const sondaggiRoutes = require('./routes/sondaggi');
 const faccendeRoutes = require('./routes/faccende');
+const compression = require('compression');
+const dashboardRoutes = require('./routes/dashboard');
+const gestioneCasaRoutes = require('./routes/gestioneCasa');
+
 
 
 const app = express();
+app.use(compression());
+
 
 app.set('trust proxy', 1);
 
@@ -258,6 +264,8 @@ app.use('/api', finanzeRoutes);
 app.use('/api', inventarioRoutes);
 app.use('/api', sondaggiRoutes);
 app.use('/api', faccendeRoutes);
+app.use('/api', dashboardRoutes);
+app.use('/api', gestioneCasaRoutes);
 
 
 app.listen(PORT, () => {
