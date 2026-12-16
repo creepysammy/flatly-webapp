@@ -92,3 +92,36 @@ CREATE TABLE IF NOT EXISTS voti (
     votato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     PRIMARY KEY (sondaggio_id, utente_uid)
 );
+
+CREATE TABLE IF NOT EXISTS faccende (
+    id SERIAL PRIMARY KEY,
+    appartamento_id INTEGER NOT NULL REFERENCES appartamenti(id) ON DELETE CASCADE,
+    nome VARCHAR(150) NOT NULL CHECK (LENGTH(TRIM(nome)) > 0),
+    descrizione TEXT NOT NULL DEFAULT '',
+    ricorrenza VARCHAR(20) NOT NULL CHECK (ricorrenza IN ('giornaliera', 'settimanale', 'mensile')),
+    assegnatario_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    data_scadenza TIMESTAMP WITH TIME ZONE NOT NULL,
+    creato_da VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    creato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS faccende_completamenti (
+    id SERIAL PRIMARY KEY,
+    faccenda_id INTEGER NOT NULL REFERENCES faccende(id) ON DELETE CASCADE,
+    utente_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    completato_il TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    chiave_richiesta VARCHAR(64) UNIQUE NOT NULL
+);
+
+-- Indici SQL su appartamento_id e utente_uid per rispettare i tempi di caricamento (RNF2.1)
+CREATE INDEX IF NOT EXISTS idx_membri_appartamento_id ON membri_appartamento (appartamento_id);
+CREATE INDEX IF NOT EXISTS idx_spese_appartamento_id ON spese (appartamento_id);
+CREATE INDEX IF NOT EXISTS idx_spese_beneficiari_utente_uid ON spese_beneficiari (utente_uid);
+CREATE INDEX IF NOT EXISTS idx_rimborsi_appartamento_id ON rimborsi (appartamento_id);
+CREATE INDEX IF NOT EXISTS idx_inventario_appartamento_id ON inventario (appartamento_id);
+CREATE INDEX IF NOT EXISTS idx_sondaggi_appartamento_id ON sondaggi (appartamento_id);
+CREATE INDEX IF NOT EXISTS idx_voti_utente_uid ON voti (utente_uid);
+CREATE INDEX IF NOT EXISTS idx_faccende_appartamento_id ON faccende (appartamento_id);
+CREATE INDEX IF NOT EXISTS idx_faccende_assegnatario_uid ON faccende (assegnatario_uid);
+CREATE INDEX IF NOT EXISTS idx_faccende_completamenti_faccenda_id ON faccende_completamenti (faccenda_id);
+CREATE INDEX IF NOT EXISTS idx_faccende_completamenti_utente_uid ON faccende_completamenti (utente_uid);
