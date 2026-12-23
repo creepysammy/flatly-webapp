@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Flatly</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-card" style="max-width: 820px; margin: 2rem auto;">
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+      <div>
+        <h1 id="titolo-casa" style="margin: 0;">Dashboard</h1>
+        <p id="saluto-utente" style="margin: 0.25rem 0 0; opacity: 0.85;">Caricamento dati in corso...</p>
+      </div>
+      <button type="button" id="btn-logout" class="btn" style="width: auto; padding: 0.5rem 1rem;">Esci</button>
+    </header>
+
+    <div id="msg-feedback" role="alert" style="display: none; margin-bottom: 1rem;"></div>
+
+    <!-- Nascosta finché auth-guard e GET /api/appartamenti/mio non rispondono -->
+    <div id="sezione-dashboard" style="display: none;">
+
+      <!-- Riepilogo appartamento -->
+      <section style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; margin-bottom: 1.5rem;">
+        <h2 style="margin-top: 0;">Riepilogo appartamento</h2>
+        <p id="info-indirizzo" style="margin: 0.25rem 0 0.75rem; opacity: 0.85;"></p>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.75rem 0;">
+          <span>Codice invito: <strong id="info-codice-invito" style="letter-spacing: 0.08em;"></strong></span>
+          <button type="button" id="btn-copia-codice" class="btn" style="width: auto; padding: 0.35rem 0.85rem;">
+            Copia codice
+          </button>
+        </div>
+
+        <p style="margin: 0.5rem 0 0; font-size: 0.9rem; opacity: 0.9;">
+          Il tuo ruolo: <strong id="info-ruolo"></strong> &middot;
+          Casa creata il: <span id="info-creato-il"></span>
+        </p>
+      </section>
+
+      <!-- Elenco coinquilini -->
+      <section style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;">
+          <h2 style="margin-top: 0;">Coinquilini</h2>
+          <span id="conteggio-membri" style="font-size: 0.9rem; opacity: 0.85;"></span>
+        </div>
+        <ul id="lista-membri" style="list-style: none; padding: 0; margin: 0;"></ul>
+      </section>
+
+      <!-- Moduli pronti per la Settimana 3 -->
+      <section>
+        <h2 style="margin-top: 0;">Moduli della casa</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
+            <h3 style="margin: 0 0 0.4rem;">Spese e Saldi</h3>
+            <p style="margin: 0; font-size: 0.9rem;">Spese condivise, quote e rimborsi. In arrivo nella prossima settimana.</p>
+          </article>
+
+          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
+            <h3 style="margin: 0 0 0.4rem;">Inventario e Lista Spesa</h3>
+            <p style="margin: 0; font-size: 0.9rem;">Scorte comuni e prodotti da comprare. In arrivo nella prossima settimana.</p>
+          </article>
+
+          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
+            <h3 style="margin: 0 0 0.4rem;">Faccende e Turni</h3>
+            <p style="margin: 0; font-size: 0.9rem;">Suddivisione pulizie e scadenze. In arrivo nella prossima settimana.</p>
+          </article>
+
+          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
+            <h3 style="margin: 0 0 0.4rem;">Sondaggi</h3>
+            <p style="margin: 0; font-size: 0.9rem;">Votazioni interne tra coinquilini. In arrivo nella prossima settimana.</p>
+          </article>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

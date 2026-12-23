@@ -38,8 +38,11 @@ export async function apiFetch(endpoint, options = {}) {
     // Prova a leggere la risposta JSON del server (se presente)
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
-      throw new Error(data.errore || data.message || `Errore del server (${response.status})`);
+if (!response.ok) {
+      const err = new Error(data.errore || data.message || `Errore del server (${response.status})`);
+      err.status = response.status;
+      err.data = data;
+      throw err;
     }
 
     return data;

@@ -1,16 +1,14 @@
-// js/auth.js — Registrazione e Login (Settimana 1, RF1.1)
-
 import { auth } from "./firebase-config.js";
+import { apiFetch, setLoading } from "./api.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ---------- Utility ----------
+// ---------- Tutti i messaggi di errore disponibili ----------
 
-// Traduce i codici errore di Firebase in messaggi leggibili
 function messaggioErrore(codice) {
   const messaggi = {
     "auth/email-already-in-use": "Esiste già un account con questa email.",
@@ -25,24 +23,55 @@ function messaggioErrore(codice) {
   return messaggi[codice] || "Si è verificato un errore. Riprova.";
 }
 
-// Mostra l'errore nell'elemento con id="errore" (se non esiste usa alert)
+function nascondiMessaggi() {
+  const errBox = document.getElementById("errore");
+  const okBox = document.getElementById("successo");
+  if (errBox) errBox.style.display = "none";
+  if (okBox) okBox.style.display = "none";
+}
+
+// Mostra l'errore in #errore (e nasconde #successo)
 function mostraErrore(testo) {
-  const box = document.getElementById("errore");
-  if (box) {
-    box.textContent = testo;
-    box.style.display = "block";
+  const okBox = document.getElementById("successo");
+  if (okBox) okBox.style.display = "none";
+
+  const errBox = document.getElementById("errore");
+  if (errBox) {
+    errBox.textContent = testo;
+    errBox.style.display = "block";
   } else {
     alert(testo);
   }
 }
 
-// ---------- REGISTRAZIONE (register.html) ----------
+// Mostra la conferma in #successo (e nasconde #errore)
+function mostraSuccesso(testo) {
+  const errBox = document.getElementById("errore");
+  if (errBox) errBox.style.display = "none";
+
+  const okBox = document.getElementById("successo");
+  if (okBox) {
+    okBox.textContent = testo;
+    okBox.style.display = "block";
+  } else {
+    alert(testo);
+  }
+}
+
+// ---------- REGISTRAZIONE ----------
 
 const formRegistrazione = document.getElementById("form-register");
 
 if (formRegistrazione) {
+  // Avviso se auth-guard.js ha rimandato qui per profilo mancante su PostgreSQL (404)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("profilo") === "mancante") {
+    mostraErrore("Profilo non ancora salvato nel database. Completa la registrazione con il server attivo.");
+  }
+
   formRegistrazione.addEventListener("submit", async (e) => {
     e.preventDefault();
+    nascondiMessaggi();
 
     const nome = document.getElementById("nome").value.trim();
     const cognome = document.getElementById("cognome").value.trim();
@@ -54,55 +83,114 @@ if (formRegistrazione) {
       mostraErrore("Inserisci nome e cognome.");
       return;
     }
+    if (password.length < 6) {
+      mostraErrore("La password deve avere almeno 6 caratteri.");
+      return;
+    }
     if (password !== password2) {
       mostraErrore("Le password non coincidono.");
       return;
     }
 
+    const btnSubmit = formRegistrazione.querySelector('button[type="submit"]');
+    let utenteCreato = false;
+    let staReindirizzando = false;
+    setLoading(btnSubmit, true, "Registrazione...");
+
     try {
       const credenziali = await createUserWithEmailAndPassword(auth, email, password);
-      // Salviamo nome e cognome nel profilo utente
+      utenteCreato = true;
+
       await updateProfile(credenziali.user, {
         displayName: `${nome} ${cognome}`,
       });
-      window.location.href = "setup-casa.html";
+
+      await apiFetch("/api/utenti", {
+        method: "POST",
+        body: JSON.stringify({
+          nome,
+          cognome,
+          consenso_privacy: true,
+        }),
+      });
+
+      staReindirizzando = true;
+      window.location.replace("setup-casa.html");
     } catch (error) {
       console.error(error);
-      mostraErrore(messaggioErrore(error.code));
+      if (error.code) {
+        mostraErrore(messaggioErrore(error.code));
+      } else if (utenteCreato) {
+        mostraErrore(
+          `Account creato su Firebase, ma salvataggio profilo sul server non riuscito: ${error.message || "riprova quando il back-end è attivo."}`
+        );
+      } else {
+        mostraErrore(error.message || "Si è verificato un errore durante la registrazione.");
+      }
+    } finally {
+      if (!staReindirizzando) {
+        setLoading(btnSubmit, false);
+      }
     }
   });
 }
 
-// ---------- LOGIN (index.html) ----------
+// ---------- LOGIN ----------
 
 const formLogin = document.getElementById("form-login");
 
 if (formLogin) {
   formLogin.addEventListener("submit", async (e) => {
     e.preventDefault();
+    nascondiMessaggi();
 
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
+    if (!email || !password) {
+      mostraErrore("Inserisci email e password.");
+      return;
+    }
+
+    const btnSubmit =
+      document.getElementById("btn-accedi") ||
+      formLogin.querySelector('button[type="submit"]');
+    let staReindirizzando = false;
+    setLoading(btnSubmit, true, "Accesso...");
+
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      window.location.href = "setup-casa.html";
+
+      const profilo = await apiFetch("/api/me");
+      staReindirizzando = true;
+      window.location.replace(profilo.ha_casa ? "dashboard.html" : "setup-casa.html");
     } catch (error) {
       console.error(error);
-      mostraErrore(messaggioErrore(error.code));
+      if (error.code) {
+        mostraErrore(messaggioErrore(error.code));
+      } else if (error.status === 404) {
+        mostraErrore("Profilo non ancora salvato nel database. Completa la registrazione.");
+      } else {
+        mostraErrore(error.message || "Errore di connessione al server.");
+      }
+    } finally {
+      if (!staReindirizzando) {
+        setLoading(btnSubmit, false);
+      }
     }
   });
 }
 
-// ---------- PASSWORD DIMENTICATA (index.html) ----------
+// ---------- PASSWORD DIMENTICATA ----------
 
 const linkReset = document.getElementById("link-reset");
 
 if (linkReset) {
   linkReset.addEventListener("click", async (e) => {
     e.preventDefault();
-    const email = document.getElementById("email").value.trim();
+    nascondiMessaggi();
 
+    const email = document.getElementById("email").value.trim();
     if (!email) {
       mostraErrore("Inserisci prima la tua email nel campo qui sopra.");
       return;
@@ -110,14 +198,7 @@ if (linkReset) {
 
     try {
       await sendPasswordResetEmail(auth, email);
-      const errBox = document.getElementById("errore");
-      if (errBox) errBox.style.display = "none";
-
-      const okBox = document.getElementById("successo");
-      if (okBox) {
-        okBox.textContent = "Email di recupero inviata! Controlla la posta (anche nello spam).";
-        okBox.style.display = "block";
-      }
+      mostraSuccesso("Email di recupero inviata! Controlla la posta (anche nello spam).");
     } catch (error) {
       console.error(error);
       mostraErrore(messaggioErrore(error.code));
