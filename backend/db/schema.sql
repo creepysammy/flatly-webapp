@@ -22,3 +22,35 @@ CREATE TABLE IF NOT EXISTS membri_appartamento (
     ruolo VARCHAR(20) NOT NULL DEFAULT 'membro' CHECK (ruolo IN ('admin', 'membro')),
     entrato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS spese (
+    id SERIAL PRIMARY KEY,
+    appartamento_id INTEGER NOT NULL REFERENCES appartamenti(id) ON DELETE CASCADE,
+    titolo VARCHAR(150) NOT NULL,
+    importo_centesimi INTEGER NOT NULL CHECK (importo_centesimi > 0),
+    data DATE NOT NULL,
+    pagatore_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    creato_da VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    tipo_divisione VARCHAR(20) NOT NULL CHECK (tipo_divisione IN ('equa', 'personalizzata')),
+    chiave_richiesta VARCHAR(64) UNIQUE NOT NULL,
+    creato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS spese_beneficiari (
+    spesa_id INTEGER NOT NULL REFERENCES spese(id) ON DELETE CASCADE,
+    utente_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    quota_centesimi INTEGER NOT NULL CHECK (quota_centesimi >= 0),
+    PRIMARY KEY (spesa_id, utente_uid)
+);
+
+CREATE TABLE IF NOT EXISTS rimborsi (
+    id SERIAL PRIMARY KEY,
+    appartamento_id INTEGER NOT NULL REFERENCES appartamenti(id) ON DELETE CASCADE,
+    da_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    a_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    importo_centesimi INTEGER NOT NULL CHECK (importo_centesimi > 0),
+    data DATE NOT NULL,
+    chiave_richiesta VARCHAR(64) UNIQUE NOT NULL,
+    creato_il TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CHECK (da_uid <> a_uid)
+);
