@@ -18,32 +18,38 @@ Applicazione web mobile-first per coordinare spese, saldi, rimborsi, inventario,
 flatly-webapp/
 ├── backend/
 │   ├── db/
-│   │   ├── pool.js                # Connessione PostgreSQL
-│   │   └── schema.sql             # Schema tabelle applicato al primo avvio
+│   │   ├── pool.js                                 # Connessione PostgreSQL
+│   │   └── schema.sql                              # Schema tabelle e indici applicato al primo avvio
 │   ├── middleware/
-│   │   ├── verificaToken.js       # Verifica token Firebase (401)
-│   │   ├── appartenenza.js        # Verifica appartenenza alla casa (403)
-│   │   └── ratelimit.js           # Rate limiting sul codice invito
+│   │   ├── verificaToken.js                        # Verifica token Firebase (401)
+│   │   ├── appartenenza.js                         # Verifica appartenenza alla casa (403)
+│   │   └── ratelimit.js                            # Rate limiting sul codice invito
 │   ├── routes/
-│   │   ├── finanze.js             # Spese, saldi e rimborsi
-│   │   ├── inventario.js          # Inventario e lista "Da Comprare"
-│   │   └── sondaggi.js            # Sondaggi, voti e chiusura automatica
+│   │   ├── finanze.js                              # Spese, saldi e rimborsi
+│   │   ├── inventario.js                           # Inventario e lista "Da Comprare"
+│   │   ├── sondaggi.js                             # Sondaggi, voti e chiusura automatica
+│   │   ├── faccende.js                             # Faccende ricorrenti e turnazione sequenziale
+│   │   ├── dashboard.js                            # Notifiche in-app e dashboard aggregata
+│   │   └── gestioneCasa.js                         # Rinomina casa e rigenerazione codice (solo Admin)
 │   ├── tests/
-│   │   ├── finanze.test.js
-│   │   └── inventario-sondaggi.test.js
+│   │   ├── finanze.test.js                         # Test divisioni, saldi e idempotenza finanze
+│   │   ├── inventario-sondaggi.test.js             # Test inventario, duplicati e chiusura sondaggi
+│   │   └── faccende-notifiche-sicurezza.test.js    # Test turni, notifiche, admin e sicurezza 403
 │   ├── utils/
-│   │   └── spese.js               # Divisione equa (resto deterministico) e personalizzata
+│   │   ├── spese.js                                # Divisione equa (resto deterministico) e personalizzata
+│   │   └── faccende.js                             # Calcolo scadenze e rotazione membri
 │   ├── Dockerfile
-│   ├── index.js                   # Entrypoint Express
+│   ├── index.js                                    # Entrypoint Express (con compressione HTTP)
 │   └── package.json
-├── frontend/                      # Pagine HTML, CSS e JS lato browser
+├── frontend/                                       # Pagine HTML, CSS e JS lato browser
 ├── docs/
-│   ├── api.md                     # Contratto completo delle API REST
-│   ├── schema-db.md               # Diagramma ER e vincoli PostgreSQL
-│   └── requisiti.md               # Tracciamento requisiti RF/RNF
+│   ├── api.md                                      # Contratto completo delle API REST
+│   ├── schema-db.md                                # Diagramma ER e vincoli PostgreSQL
+│   └── requisiti.md                                # Tracciamento requisiti RF/RNF
 ├── docker-compose.yml
-└── .env.example                   # Elenco variabili richieste (senza segreti)
+└── .env.example                                    # Elenco variabili richieste (senza segreti)
 ```
+
 
 ## Configurazione variabili d'ambiente
 Copia `.env.example` in `.env` nella root del progetto (il file `.env` è escluso da Git):
@@ -81,7 +87,8 @@ Con i container avviati, lancia l'intera suite (`node:test`) dentro il container
 docker exec -it flatly-backend node --test /app/backend/tests
 ```
 
-Copertura attuale: **13 test** (divisione equa/personalizzata, saldi a somma zero, idempotenza spese/rimborsi/voti, inventario e duplicati, chiusura automatica sondaggi e controllo accessi `403`).
+Copertura attuale: **20 test** (divisione equa/personalizzata, saldi a somma zero, idempotenza spese/rimborsi/voti/completamenti, inventario e duplicati, chiusura automatica sondaggi, turnazione faccende, notifiche, dashboard aggregata, permessi admin e controllo accessi `403`).
+
 
 ## Documentazione
 - **Contratto API:** [`docs/api.md`](docs/api.md)
