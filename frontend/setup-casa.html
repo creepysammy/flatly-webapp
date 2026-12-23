@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestione Casa - Flatly</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-card" style="max-width: 680px; margin: 2rem auto;">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+      <div>
+        <h1 style="margin: 0;">La tua casa</h1>
+        <p id="saluto-utente" style="margin: 0.25rem 0 0; opacity: 0.8;">Verifica sessione in corso...</p>
+      </div>
+      <button type="button" id="btn-logout" class="btn" style="width: auto; padding: 0.5rem 1rem;">Esci</button>
+    </header>
+
+    <div id="msg-feedback" role="alert" style="display: none; margin-bottom: 1rem;"></div>
+
+    <!-- Sezione mostrata quando l'utente NON ha ancora una casa -->
+    <section id="sezione-setup" style="display: none;">
+      <form id="form-crea-casa" style="margin-bottom: 2rem;">
+        <h2>Crea un nuovo appartamento</h2>
+        <p style="font-size: 0.9rem; opacity: 0.85;">
+          Verrai registrato come <strong>admin</strong> e riceverai un codice invito da condividere.
+        </p>
+
+        <div class="form-group">
+          <label for="nome-casa">Nome appartamento *</label>
+          <input type="text" id="nome-casa" name="nome" placeholder="Es. Casa Via Roma" required>
+        </div>
+
+        <div class="form-group">
+          <label for="indirizzo-casa">Indirizzo (facoltativo)</label>
+          <input type="text" id="indirizzo-casa" name="indirizzo" placeholder="Es. Via Roma 10, Torino">
+        </div>
+
+        <button type="submit" id="btn-crea-casa" class="btn">Crea appartamento</button>
+      </form>
+
+      <div style="border-top: 1px solid currentColor; opacity: 0.2; margin: 1.5rem 0;"></div>
+
+      <form id="form-entra-casa">
+        <h2>Unisciti a una casa esistente</h2>
+        <p style="font-size: 0.9rem; opacity: 0.85;">
+          Inserisci il codice invito fornito da un coinquilino (formato <code>FLT-XXXXXX</code>).
+        </p>
+
+        <div class="form-group">
+          <label for="codice-invito">Codice invito *</label>
+          <input
+            type="text"
+            id="codice-invito"
+            name="codice_invito"
+            placeholder="FLT-8K2P9Q"
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <button type="submit" id="btn-entra-casa" class="btn">Entra nella casa</button>
+      </form>
+    </section>
+
+    <!-- Sezione mostrata quando l'utente HA già una casa -->
+    <section id="sezione-dettagli-casa" style="display: none;">
+      <h2 id="dettaglio-nome-casa" style="margin-bottom: 0.25rem;"></h2>
+      <p id="dettaglio-indirizzo-casa" style="margin-top: 0; opacity: 0.85;"></p>
+
+      <div style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; margin: 1.25rem 0;">
+        <p style="margin: 0 0 0.5rem; font-size: 0.9rem; opacity: 0.85;">Codice invito da condividere:</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+          <strong id="dettaglio-codice-invito" style="font-size: 1.25rem; letter-spacing: 0.08em;"></strong>
+          <button type="button" id="btn-copia-codice" class="btn" style="width: auto; padding: 0.4rem 0.9rem;">
+            Copia codice
+          </button>
+        </div>
+        <p style="margin: 0.75rem 0 0; font-size: 0.9rem;">
+          Il tuo ruolo: <strong id="dettaglio-ruolo"></strong>
+        </p>
+      </div>
+
+      <h3>Coinquilini</h3>
+      <ul id="lista-membri" style="list-style: none; padding: 0; margin: 0.75rem 0 1.5rem;"></ul>
+
+      <p style="font-size: 0.9rem; opacity: 0.8;">
+        Quando la dashboard sarà pronta, da qui passerai alla vista principale dell'appartamento.
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="js/casa.js"></script>
+</body>
+</html>
