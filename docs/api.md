@@ -169,9 +169,13 @@ Restituisce i dati della casa dell'utente autenticato e l'elenco ordinato dei me
       "ruolo": "admin",
       "entrato_il": "2026-12-06T09:00:00.000Z"
     }
-  ]
+  ]  
 }
-
+```
+  - **Errori possibili:**
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: l'utente non appartiene ancora a nessun appartamento.
+  - `500 Internal Server Error`: errore interno del server.
 ---
 
 ## 7. Saldi dei coinquilini
@@ -338,8 +342,212 @@ Restituisce l'elenco dei rimborsi registrati tra i coinquilini della casa.
     }
   ]
 }
+
+---
+
+## 13. Elenco inventario e lista della spesa
+Restituisce i prodotti dell'appartamento in ordine alfabetico e il conteggio dei prodotti esauriti (`da_comprare_count`). La lista "Da Comprare" corrisponde ai prodotti filtrati con `?stato=esaurito`.
+
+- **Metodo e URL:** `GET /api/inventario` (opzionale: `?stato=disponibile|in_esaurimento|esaurito`)
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "prodotti": [
+    {
+      "id": 4,
+      "appartamento_id": 1,
+      "nome_prodotto": "Carta Igienica",
+      "stato": "esaurito",
+      "creato_il": "2026-12-08T17:10:00.000Z",
+      "aggiornato_il": "2026-12-08T17:15:00.000Z"
+    }
+  ],
+  "da_comprare_count": 1
+}
 ```
 - **Errori possibili:**
+  - `400 Bad Request`: valore del parametro `stato` non valido.
   - `401 Unauthorized`: token mancante o non valido.
-  - `403 Forbidden`: l'utente non appartiene ancora a nessun appartamento.
-  - `500 Internal Server Error`: errore interno del server.
+  - `403 Forbidden`: l'utente non appartiene a nessun appartamento.
+
+---
+
+## 14. Aggiungi un prodotto all'inventario
+Inserisce un nuovo prodotto nella casa (stato predefinito: `"disponibile"`). Rifiuta nomi vuoti e duplicati nella stessa casa senza distinguere maiuscole e minuscole.
+
+- **Metodo e URL:** `POST /api/inventario`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "nome_prodotto": "Carta Igienica",
+  "stato": "disponibile"
+}
+```
+- **Risposta `201 Created`:** restituisce l'oggetto prodotto creato.
+- **Errori possibili:**
+  - `400 Bad Request`: nome vuoto, oltre 150 caratteri o stato non valido.
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: l'utente non appartiene a nessun appartamento.
+  - `409 Conflict`: prodotto già presente nell'inventario della casa.
+
+---
+
+## 15. Modifica un prodotto dell'inventario
+Aggiorna il nome e/o lo stato di un prodotto esistente.
+
+- **Metodo e URL:** `PUT /api/inventario/:id`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON — almeno uno dei due campi):**
+```json
+{
+  "nome_prodotto": "Carta Igienica (12 rotoli)",
+  "stato": "in_esaurimento"
+}
+```
+- **Risposta `200 OK`:** restituisce il prodotto aggiornato.
+- **Errori possibili:**
+  - `400 Bad Request`: ID non valido, nessun campo inviato, nome vuoto o stato non valido.
+  - `403 Forbidden`: prodotto appartenente a un'altra casa.
+  - `404 Not Found`: prodotto inesistente.
+  - `409 Conflict`: esiste già un altro prodotto con lo stesso nome nella casa.
+
+---
+
+## 16. Cambia stato rapido di un prodotto
+Aggiorna solo lo stato del prodotto con un solo tocco (`disponibile`, `in_esaurimento`, `esaurito`).
+
+- **Metodo e URL:** `PATCH /api/inventario/:id/stato`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "stato": "esaurito"
+}
+```
+- **Risposta `200 OK`:** restituisce il prodotto aggiornato.
+- **Errori possibili:** `400`, `401`, `403` (prodotto di un'altra casa), `404`.
+
+---
+
+## 17. Ripristina prodotto come acquistato
+Riporta lo stato del prodotto a `"disponibile"` rimuovendolo dalla scheda "Da Comprare".
+
+- **Metodo e URL:** `POST /api/inventario/:id/ripristina`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:** restituisce il prodotto con `stato: "disponibile"`.
+- **Errori possibili:** `400`, `401`, `403` (prodotto di un'altra casa), `404`.
+
+---
+
+## 18. Elimina un prodotto dall'inventario
+Rimuove definitivamente il prodotto dalla casa.
+
+- **Metodo e URL:** `DELETE /api/inventario/:id`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "messaggio": "Prodotto eliminato con successo.",
+  "id": 4
+}
+```
+- **Errori possibili:** `400`, `401`, `403` (prodotto di un'altra casa), `404`.
+
+---
+
+## 19. Elenco sondaggi (attivi e storico)
+Prima di leggere i dati, chiude automaticamente eventuali sondaggi scaduti o a cui hanno votato tutti i membri della casa. Per i sondaggi chiusi include il campo `esito` (`"vincitore"`, `"parita"` oppure `"nessun_voto"`).
+
+- **Metodo e URL:** `GET /api/sondaggi` (opzionale: `?stato=attivo|chiuso`)
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "sondaggi": [
+    {
+      "id": 2,
+      "appartamento_id": 1,
+      "domanda": "Pizza o sushi venerdì?",
+      "creato_da": "abc123xyz",
+      "creatore_nome": "Mario",
+      "creatore_cognome": "Rossi",
+      "scade_il": "2026-12-10T20:00:00.000Z",
+      "stato": "chiuso",
+      "chiuso_il": "2026-12-08T18:00:00.000Z",
+      "creato_il": "2026-12-08T17:30:00.000Z",
+      "opzioni": [
+        { "id": 5, "testo": "Pizza", "voti": 1 },
+        { "id": 6, "testo": "Sushi", "voti": 1 }
+      ],
+      "totale_voti": 2,
+      "mio_voto": { "opzione_id": 5, "testo": "Pizza" },
+      "esito": {
+        "tipo": "parita",
+        "opzioni_vincenti": [
+          { "id": 5, "testo": "Pizza", "voti": 1 },
+          { "id": 6, "testo": "Sushi", "voti": 1 }
+        ],
+        "max_voti": 1
+      }
+    }
+  ]
+}
+```
+- **Errori possibili:** `400` (stato non valido), `401`, `403`.
+
+---
+
+## 20. Dettaglio singolo sondaggio
+Restituisce i dati aggiornati di un sondaggio della propria casa (eseguendo prima la chiusura automatica se necessaria).
+
+- **Metodo e URL:** `GET /api/sondaggi/:id`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:** singolo oggetto sondaggio (stesso formato della sezione 19).
+- **Errori possibili:** `400`, `401`, `403` (sondaggio di un'altra casa), `404`.
+
+---
+
+## 21. Crea un nuovo sondaggio
+Crea un sondaggio in transazione SQL con almeno 2 opzioni distinte e scadenza nel futuro.
+
+- **Metodo e URL:** `POST /api/sondaggi`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "domanda": "Che film vediamo stasera?",
+  "opzioni": ["Interstellar", "Inception"],
+  "scade_il": "2026-12-10T20:00:00.000Z"
+}
+```
+- **Risposta `201 Created`:** oggetto sondaggio appena creato con gli ID delle opzioni.
+- **Errori possibili:**
+  - `400 Bad Request`: domanda vuota, meno di 2 opzioni, opzioni vuote/duplicate o data di chiusura nel passato/non valida.
+  - `401 Unauthorized`, `403 Forbidden`.
+
+---
+
+## 22. Vota a un sondaggio
+Registra il voto dell'utente corrente (uno solo per sondaggio) con protezione anti-duplicato tramite `chiave_richiesta`. Se l'utente è l'ultimo membro della casa a votare, chiude immediatamente il sondaggio e restituisce l'esito finale.
+
+- **Metodo e URL:** `POST /api/sondaggi/:id/vota`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "opzione_id": 5,
+  "chiave_richiesta": "660e8400-e29b-41d4-a716-446655440333"
+}
+```
+- **Risposte di successo:**
+  - `201 Created`: voto registrato (restituisce il sondaggio aggiornato).
+  - `200 OK`: ritentativo con stessa `chiave_richiesta` già salvata dallo stesso utente (idempotente).
+- **Errori possibili:**
+  - `400 Bad Request`: sondaggio già chiuso, opzione non appartenente al sondaggio o chiave mancante.
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: sondaggio appartenente a un'altra casa.
+  - `404 Not Found`: sondaggio inesistente.
+  - `409 Conflict`: l'utente ha già votato a questo sondaggio (oppure `chiave_richiesta` usata altrove).
+```

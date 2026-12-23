@@ -1,0 +1,123 @@
+# Schema del Database – Flatly (PostgreSQL)
+
+Schema relazionale aggiornato alla Settimana 4 (`backend/db/schema.sql`).
+
+## Diagramma ER
+
+```mermaid
+erDiagram
+    utenti {
+        varchar firebase_uid PK
+        varchar nome
+        varchar cognome
+        varchar email UK
+        timestamptz consenso_privacy_il
+    }
+
+    appartamenti {
+        serial id PK
+        varchar nome
+        varchar codice_invito UK
+        varchar creato_da FK
+    }
+
+    membri_appartamento {
+        int appartamento_id FK
+        varchar utente_uid UK,FK
+        varchar ruolo
+        timestamptz entrato_il
+    }
+
+    spese {
+        serial id PK
+        int appartamento_id FK
+        varchar titolo
+        int importo_centesimi
+        date data
+        varchar pagatore_uid FK
+        varchar creato_da FK
+        varchar tipo_divisione
+        varchar chiave_richiesta UK
+        timestamptz creato_il
+    }
+
+    spese_beneficiari {
+        int spesa_id PK,FK
+        varchar utente_uid PK,FK
+        int quota_centesimi
+    }
+
+    rimborsi {
+        serial id PK
+        int appartamento_id FK
+        varchar da_uid FK
+        varchar a_uid FK
+        int importo_centesimi
+        date data
+        varchar chiave_richiesta UK
+        timestamptz creato_il
+    }
+
+    inventario {
+        serial id PK
+        int appartamento_id FK
+        varchar nome_prodotto
+        varchar stato
+        timestamptz creato_il
+        timestamptz aggiornato_il
+    }
+
+    sondaggi {
+        serial id PK
+        int appartamento_id FK
+        varchar domanda
+        varchar creato_da FK
+        timestamptz scade_il
+        varchar stato
+        timestamptz chiuso_il
+        timestamptz creato_il
+    }
+
+    sondaggi_opzioni {
+        serial id PK
+        int sondaggio_id FK
+        varchar testo
+    }
+
+    voti {
+        int sondaggio_id PK,FK
+        varchar utente_uid PK,FK
+        int opzione_id FK
+        varchar chiave_richiesta UK
+        timestamptz votato_il
+    }
+
+    utenti ||--o| membri_appartamento : "appartiene a (max 1 casa)"
+    appartamenti ||--o{ membri_appartamento : "contiene"
+    utenti ||--o{ appartamenti : "crea"
+
+    appartamenti ||--o{ spese : "registra"
+    utenti ||--o{ spese : "paga / inserisce"
+    spese ||--|{ spese_beneficiari : "ripartisce"
+    utenti ||--o{ spese_beneficiari : "deve quota"
+
+    appartamenti ||--o{ rimborsi : "contiene"
+    utenti ||--o{ rimborsi : "invia / riceve"
+
+    appartamenti ||--o{ inventario : "possiede"
+
+    appartamenti ||--o{ sondaggi : "ospita"
+    utenti ||--o{ sondaggi : "crea"
+    sondaggi ||--|{ sondaggi_opzioni : "offre"
+    sondaggi ||--o{ voti : "raccoglie"
+    sondaggi_opzioni ||--o{ voti : "riceve"
+    utenti ||--o{ voti : "esprime (max 1 per sondaggio)"
+```
+
+## Scelte progettuali e vincoli principali
+- **Importi in centesimi interi:** `spese.importo_centesimi`, `spese_beneficiari.quota_centesimi` e `rimborsi.importo_centesimi` usano `INTEGER` con vincoli `CHECK` per eliminare errori di arrotondamento.
+- **Saldi calcolati, non salvati:** non esiste una colonna `saldo`; viene ricavato via query da `spese`, `spese_beneficiari` e `rimborsi`.
+- **Un utente = una casa:** `membri_appartamento.utente_uid` è `UNIQUE`.
+- **Idempotenza (`RNF3.2`):** `chiave_richiesta` è `UNIQUE` su `spese`, `rimborsi` e `voti`.
+- **Lista della spesa integrata:** i prodotti "Da Comprare" sono le righe di `inventario` con `stato = 'esaurito'`; l'indice univoco su `(appartamento_id, LOWER(TRIM(nome_prodotto)))` impedisce duplicati case-insensitive nella stessa casa.
+- **Voto unico garantito dal DB:** la chiave primaria composta `(sondaggio_id, utente_uid)` su `voti` impedisce il doppio voto.
