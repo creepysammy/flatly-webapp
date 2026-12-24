@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spese e Saldi - Flatly</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page-card">
+    <header class="page-header">
+      <div>
+        <h1>Spese e Saldi</h1>
+        <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-apri-rimborso" class="btn btn-auto btn-secondary">Registra rimborso</button>
+        <button type="button" id="btn-logout" class="btn btn-auto">Esci</button>
+      </div>
+    </header>
+
+    <div id="msg-feedback" role="alert" style="display: none; margin-bottom: 12px;"></div>
+    <p id="stato-aggiornamento" class="status-bar"></p>
+
+    <div id="contenuto-spese" style="display: none;">
+      <!-- Card Saldo -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Saldi dei coinquilini</h2>
+          <span class="meta-text">Credito in verde · Debito in rosso</span>
+        </div>
+        <div id="griglia-saldi" class="saldi-grid"></div>
+      </section>
+
+      <!-- Storico Spese -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Storico spese</h2>
+          <span id="conteggio-spese" class="meta-text">0 spese</span>
+        </div>
+        <ul id="lista-spese" class="lista-voci"></ul>
+      </section>
+
+      <!-- Storico Rimborsi -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Storico rimborsi</h2>
+          <span id="conteggio-rimborsi" class="meta-text">0 rimborsi</span>
+        </div>
+        <ul id="lista-rimborsi" class="lista-voci"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Action Button (+) -->
+  <button
+    type="button"
+    id="fab-nuova-spesa"
+    class="fab-btn"
+    aria-label="Inserisci nuova spesa"
+    title="Inserisci spesa"
+  >+</button>
+
+  <!-- Pop-up: Inserisci Spesa -->
+  <div id="modal-spesa" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titolo-modal-spesa">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="titolo-modal-spesa">Inserisci spesa</h2>
+        <button type="button" id="btn-chiudi-modal-spesa" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <form id="form-spesa" novalidate>
+        <div class="form-group">
+          <label for="spesa-titolo">Titolo</label>
+          <input type="text" id="spesa-titolo" required placeholder="Es. Bolletta luce, Carta igienica">
+        </div>
+
+        <div class="form-group">
+          <label for="spesa-importo">Importo in Euro (€)</label>
+          <input type="text" id="spesa-importo" inputmode="decimal" required placeholder="Es. 12,50">
+        </div>
+
+        <div class="form-group">
+          <label for="spesa-data">Data</label>
+          <input type="date" id="spesa-data" required>
+        </div>
+
+        <div class="form-group">
+          <label for="spesa-pagatore">Pagato da</label>
+          <select id="spesa-pagatore" required></select>
+        </div>
+
+        <div class="form-group">
+          <label>Divisione</label>
+          <div id="spesa-tipo-divisione" class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="tipo_divisione" value="equa" checked>
+              In parti uguali
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="tipo_divisione" value="personalizzata">
+              Personalizzata
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Beneficiari</label>
+          <div id="lista-beneficiari" class="beneficiari-lista"></div>
+          <div id="indicatore-quote" class="indicatore-quote" style="display: none;"></div>
+        </div>
+
+        <div id="errore-spesa" class="msg-error" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-annulla-spesa" class="btn btn-secondary">Annulla</button>
+          <button type="submit" id="btn-salva-spesa" class="btn">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pop-up: Registra Rimborso -->
+  <div id="modal-rimborso" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titolo-modal-rimborso">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="titolo-modal-rimborso">Registra rimborso</h2>
+        <button type="button" id="btn-chiudi-modal-rimborso" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <form id="form-rimborso" novalidate>
+        <div class="form-group">
+          <label for="rimborso-da">Chi paga</label>
+          <select id="rimborso-da" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="rimborso-a">A chi</label>
+          <select id="rimborso-a" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="rimborso-importo">Importo in Euro (€)</label>
+          <input type="text" id="rimborso-importo" inputmode="decimal" required placeholder="Es. 10,00">
+        </div>
+
+        <div class="form-group">
+          <label for="rimborso-data">Data</label>
+          <input type="date" id="rimborso-data" required>
+        </div>
+
+        <div id="errore-rimborso" class="msg-error" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-annulla-rimborso" class="btn btn-secondary">Annulla</button>
+          <button type="submit" id="btn-salva-rimborso" class="btn">Salva rimborso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/expenses.js"></script>
+</body>
+</html>
