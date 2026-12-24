@@ -2,6 +2,7 @@ import { signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-aut
 import { auth } from "./firebase-config.js";
 import { apiFetch } from "./api.js";
 import { verificaAccesso } from "./auth-guard.js";
+import { inizializzaNav } from "./nav.js";
 
 const titoloCasa = document.getElementById("titolo-casa");
 const salutoUtente = document.getElementById("saluto-utente");
@@ -82,7 +83,8 @@ async function init() {
   // richiediCasa: true manda a setup-casa.html chi non ha ancora un appartamento
   const sessione = await verificaAccesso({ richiediCasa: true });
   if (!sessione) return;
-
+  inizializzaNav("dashboard");
+  
   if (sessione.errore || !sessione.profilo) {
     salutoUtente.textContent = sessione.user.email || "";
     mostraMessaggio(
