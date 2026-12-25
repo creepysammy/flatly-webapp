@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sondaggi - Flatly</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2313970f'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-size='18' font-weight='bold'>F</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page-card">
+    <header class="page-header">
+      <div>
+        <h1>Sondaggi</h1>
+        <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+      </div>
+    </header>
+
+    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 12px;"></div>
+    <p id="ultimo-aggiornamento" class="status-bar"></p>
+
+    <!-- Tab Attivi / Storico -->
+    <div class="tabs-bar" role="tablist" aria-label="Stato sondaggi">
+      <button type="button" id="tab-attivi" class="tab-btn attiva" role="tab" aria-selected="true">
+        Attivi
+      </button>
+      <button type="button" id="tab-chiusi" class="tab-btn" role="tab" aria-selected="false">
+        Storico (chiusi)
+      </button>
+    </div>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2 id="titolo-lista-sondaggi">Sondaggi attivi</h2>
+        <span id="conteggio-sondaggi" class="meta-text"></span>
+      </div>
+
+      <ul id="lista-sondaggi" class="lista-voci"></ul>
+      <p id="stato-vuoto" class="empty-state" style="display: none;"></p>
+    </section>
+  </main>
+
+  <!-- Bottone flottante (+) per creare un sondaggio -->
+  <button type="button" id="btn-apri-sondaggio" class="fab-btn" aria-label="Crea sondaggio">+</button>
+
+  <!-- Modale Crea sondaggio -->
+  <div id="modal-sondaggio" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-sondaggio-titolo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-sondaggio-titolo">Nuovo sondaggio</h2>
+        <button type="button" id="btn-chiudi-sondaggio" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <form id="form-sondaggio" novalidate>
+        <div class="form-group">
+          <label for="input-domanda">Domanda</label>
+          <input type="text" id="input-domanda" maxlength="200" placeholder="Es. Pizza o sushi venerdì?" required>
+        </div>
+
+        <div class="form-group">
+          <label>Opzioni (minimo 2, distinte)</label>
+          <div id="contenitore-opzioni" class="opzioni-form-lista"></div>
+          <button type="button" id="btn-aggiungi-opzione" class="btn btn-auto btn-secondary btn-small" style="margin-top: 8px;">
+            + Aggiungi opzione
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="input-scadenza">Data e ora di chiusura</label>
+          <input type="datetime-local" id="input-scadenza" required>
+        </div>
+
+        <div id="errore-sondaggio" class="msg-error" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-annulla-sondaggio" class="btn btn-secondary">Annulla</button>
+          <button type="submit" id="btn-salva-sondaggio" class="btn">Crea sondaggio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Dettaglio singolo sondaggio (GET /api/sondaggi/:id) -->
+  <div id="modal-dettaglio" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-dettaglio-titolo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-dettaglio-titolo">Dettaglio sondaggio</h2>
+        <button type="button" id="btn-chiudi-dettaglio" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <div id="contenuto-dettaglio"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-aggiorna-dettaglio" class="btn btn-secondary">Aggiorna</button>
+        <button type="button" id="btn-chiudi-dettaglio-footer" class="btn">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/polls.js"></script>
+</body>
+</html>
