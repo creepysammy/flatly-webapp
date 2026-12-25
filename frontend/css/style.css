@@ -741,3 +741,394 @@ a {
     bottom: 92px;
   }
 }
+/* ---------- Dashboard (riepilogo e griglia moduli 2x2) ---------- */
+
+.invito-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.codice-invito-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background-color: var(--primary-soft);
+  color: var(--primary-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+}
+
+.lista-membri-clean {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.moduli-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.modulo-card {
+  display: block;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: #f8fafc;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+a.modulo-card:hover {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft);
+  transform: translateY(-1px);
+}
+
+.modulo-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+a.modulo-card:hover h3 {
+  color: var(--primary-color);
+}
+
+.modulo-card p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.modulo-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.modulo-card-top h3 {
+  margin-bottom: 0;
+}
+
+.modulo-card-disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+@media (min-width: 600px) {
+  .moduli-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ---------- Settimana 4: Input datetime, Tab, Inventario e Sondaggi ---------- */
+
+input[type="datetime-local"] {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  background-color: var(--card-bg);
+  color: var(--text);
+}
+
+input[type="datetime-local"]:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--card-bg);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab-btn.attiva {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft);
+  color: var(--primary-color);
+}
+
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--border);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.tab-badge.non-zero {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--card-bg);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-chip.attiva {
+  border-color: var(--primary-color);
+  background-color: var(--primary-color);
+  color: #fff;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-disponibile {
+  background-color: var(--success-bg);
+  color: #166534;
+}
+
+.status-in_esaurimento {
+  background-color: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status-esaurito {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status-chiuso {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+.quick-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.quick-status-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-status-btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.quick-status-btn.attiva {
+  opacity: 1;
+  cursor: default;
+}
+
+.status-btn-disponibile.attiva {
+  background-color: var(--success-bg);
+  border-color: #86efac;
+  color: #166534;
+}
+
+.status-btn-in_esaurimento.attiva {
+  background-color: var(--warning-bg);
+  border-color: #fcd34d;
+  color: var(--warning);
+}
+
+.status-btn-esaurito.attiva {
+  background-color: var(--danger-bg);
+  border-color: #fca5a5;
+  color: var(--danger);
+}
+
+.voce-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+/* Sondaggi */
+
+.poll-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.poll-option-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: #f8fafc;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.poll-option-item:hover {
+  border-color: var(--primary-color);
+}
+
+.poll-option-item.selezionata {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft);
+}
+
+.poll-option-item input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary-color);
+}
+
+.poll-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.poll-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 0.88rem;
+}
+
+.poll-bar-label {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.poll-bar-stats {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.poll-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+}
+
+.poll-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--primary-color);
+  transition: width 0.25s ease;
+}
+
+.poll-bar-item.is-vincente .poll-bar-fill {
+  background-color: var(--success);
+}
+
+.poll-bar-item.is-parita .poll-bar-fill {
+  background-color: #d97706;
+}
+
+.esito-banner {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.esito-vincitore {
+  background-color: var(--success-bg);
+  color: #166534;
+}
+
+.esito-parita {
+  background-color: var(--warning-bg);
+  color: var(--warning);
+}
+
+.esito-nessun_voto {
+  background-color: #f1f5f9;
+  color: var(--text-muted);
+}
+
+.opzioni-form-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opzione-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.opzione-input-row input {
+  flex: 1;
+}

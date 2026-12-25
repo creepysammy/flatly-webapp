@@ -4,72 +4,81 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Flatly</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2313970f'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-size='18' font-weight='bold'>F</text></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="auth-card" style="max-width: 820px; margin: 2rem auto;">
-    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+  <main class="page-card">
+    <header class="page-header">
       <div>
-        <h1 id="titolo-casa" style="margin: 0;">Dashboard</h1>
-        <p id="saluto-utente" style="margin: 0.25rem 0 0; opacity: 0.85;">Caricamento dati in corso...</p>
+        <h1 id="titolo-casa">Dashboard</h1>
+        <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
       </div>
-      <button type="button" id="btn-logout" class="btn" style="width: auto; padding: 0.5rem 1rem;">Esci</button>
+      <div class="header-actions">
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+      </div>
     </header>
 
-    <div id="msg-feedback" role="alert" style="display: none; margin-bottom: 1rem;"></div>
+    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 1rem;"></div>
 
     <!-- Nascosta finché auth-guard e GET /api/appartamenti/mio non rispondono -->
     <div id="sezione-dashboard" style="display: none;">
 
       <!-- Riepilogo appartamento -->
-      <section style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; margin-bottom: 1.5rem;">
-        <h2 style="margin-top: 0;">Riepilogo appartamento</h2>
-        <p id="info-indirizzo" style="margin: 0.25rem 0 0.75rem; opacity: 0.85;"></p>
+      <section class="section-card">
+        <h2>Riepilogo appartamento</h2>
+        <p id="info-indirizzo" class="meta-text" style="margin-bottom: 12px;"></p>
 
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.75rem 0;">
-          <span>Codice invito: <strong id="info-codice-invito" style="letter-spacing: 0.08em;"></strong></span>
-          <button type="button" id="btn-copia-codice" class="btn" style="width: auto; padding: 0.35rem 0.85rem;">
+        <div class="invito-row">
+          <span class="meta-text">
+            Codice invito:
+            <strong id="info-codice-invito" class="codice-invito-pill"></strong>
+          </span>
+          <button type="button" id="btn-copia-codice" class="btn btn-auto btn-small">
             Copia codice
           </button>
         </div>
 
-        <p style="margin: 0.5rem 0 0; font-size: 0.9rem; opacity: 0.9;">
+        <p class="meta-text" style="margin-top: 12px;">
           Il tuo ruolo: <strong id="info-ruolo"></strong> &middot;
           Casa creata il: <span id="info-creato-il"></span>
         </p>
       </section>
 
       <!-- Elenco coinquilini -->
-      <section style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;">
-          <h2 style="margin-top: 0;">Coinquilini</h2>
-          <span id="conteggio-membri" style="font-size: 0.9rem; opacity: 0.85;"></span>
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Coinquilini</h2>
+          <span id="conteggio-membri" class="meta-text"></span>
         </div>
-        <ul id="lista-membri" style="list-style: none; padding: 0; margin: 0;"></ul>
+        <ul id="lista-membri" class="lista-membri-clean"></ul>
       </section>
 
-      <!-- Moduli pronti per la Settimana 3 -->
-      <section>
-        <h2 style="margin-top: 0;">Moduli della casa</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-<a href="spese.html" style="display: block; padding: 1rem; border: 1px solid currentColor; border-radius: 8px; color: inherit;">
-            <h3 style="margin: 0 0 0.4rem;">Spese e Saldi</h3>
-            <p style="margin: 0; font-size: 0.9rem;">Apri spese condivise, quote, saldi e rimborsi.</p>
+      <!-- Moduli della casa (griglia 2x2 su tablet/desktop) -->
+      <section class="section-card">
+        <h2>Moduli della casa</h2>
+        <div class="moduli-grid">
+          <a href="spese.html" class="modulo-card">
+            <h3>Spese e Saldi</h3>
+            <p>Apri spese condivise, quote, saldi e rimborsi.</p>
           </a>
 
-          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
-            <h3 style="margin: 0 0 0.4rem;">Inventario e Lista Spesa</h3>
-            <p style="margin: 0; font-size: 0.9rem;">Scorte comuni e prodotti da comprare.</p>
-          </article>
+          <a href="inventario.html" class="modulo-card">
+            <h3>Inventario e Lista Spesa</h3>
+            <p>Scorte comuni e prodotti da comprare.</p>
+          </a>
 
-          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
-            <h3 style="margin: 0 0 0.4rem;">Faccende e Turni</h3>
-            <p style="margin: 0; font-size: 0.9rem;">Suddivisione pulizie e scadenze.</p>
-          </article>
+          <a href="sondaggi.html" class="modulo-card">
+            <h3>Sondaggi</h3>
+            <p>Votazioni interne tra coinquilini.</p>
+          </a>
 
-          <article style="padding: 1rem; border: 1px solid currentColor; border-radius: 8px; opacity: 0.75;">
-            <h3 style="margin: 0 0 0.4rem;">Sondaggi</h3>
-            <p style="margin: 0; font-size: 0.9rem;">Votazioni interne tra coinquilini.</p>
+          <article class="modulo-card modulo-card-disabled">
+            <div class="modulo-card-top">
+              <h3>Faccende e Turni</h3>
+              <span class="badge">Settimana 5</span>
+            </div>
+            <p>Suddivisione pulizie e scadenze.</p>
           </article>
         </div>
       </section>

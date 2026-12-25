@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario e Lista Spesa - Flatly</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2313970f'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-size='18' font-weight='bold'>F</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page-card">
+    <header class="page-header">
+      <div>
+        <h1>Inventario</h1>
+        <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+      </div>
+    </header>
+
+    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 12px;"></div>
+    <p id="ultimo-aggiornamento" class="status-bar"></p>
+
+    <!-- Tab principali -->
+    <div class="tabs-bar" role="tablist" aria-label="Vista inventario">
+      <button type="button" id="tab-tutti" class="tab-btn attiva" role="tab" aria-selected="true">
+        Tutti i prodotti
+      </button>
+      <button type="button" id="tab-da-comprare" class="tab-btn" role="tab" aria-selected="false">
+        Da Comprare
+        <span id="badge-da-comprare" class="tab-badge">0</span>
+      </button>
+    </div>
+
+    <!-- Filtri stato (visibili nella tab "Tutti i prodotti") -->
+    <div id="barra-filtri-stato" class="filter-chips" role="group" aria-label="Filtra per stato">
+      <button type="button" class="filter-chip attiva" data-stato="">Tutti</button>
+      <button type="button" class="filter-chip" data-stato="disponibile">Disponibili</button>
+      <button type="button" class="filter-chip" data-stato="in_esaurimento">In esaurimento</button>
+      <button type="button" class="filter-chip" data-stato="esaurito">Esauriti</button>
+    </div>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2 id="titolo-lista-inventario">Scorte della casa</h2>
+        <span id="conteggio-prodotti" class="meta-text"></span>
+      </div>
+
+      <ul id="lista-prodotti" class="lista-voci"></ul>
+      <p id="stato-vuoto" class="empty-state" style="display: none;"></p>
+    </section>
+  </main>
+
+  <!-- Bottone flottante (+) per aggiungere un prodotto -->
+  <button type="button" id="btn-apri-prodotto" class="fab-btn" aria-label="Aggiungi prodotto">+</button>
+
+  <!-- Modale Crea / Modifica prodotto -->
+  <div id="modal-prodotto" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-prodotto-titolo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-prodotto-titolo">Nuovo prodotto</h2>
+        <button type="button" id="btn-chiudi-prodotto" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <form id="form-prodotto" novalidate>
+        <div class="form-group">
+          <label for="input-nome-prodotto">Nome prodotto</label>
+          <input type="text" id="input-nome-prodotto" maxlength="150" placeholder="Es. Carta Igienica, Detersivo piatti" required>
+        </div>
+
+        <div class="form-group">
+          <label for="select-stato-prodotto">Stato</label>
+          <select id="select-stato-prodotto">
+            <option value="disponibile">Disponibile</option>
+            <option value="in_esaurimento">In esaurimento</option>
+            <option value="esaurito">Esaurito (vai in Da Comprare)</option>
+          </select>
+        </div>
+
+        <div id="errore-prodotto" class="msg-error" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-annulla-prodotto" class="btn btn-secondary">Annulla</button>
+          <button type="submit" id="btn-salva-prodotto" class="btn">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/inventory.js"></script>
+</body>
+</html>
