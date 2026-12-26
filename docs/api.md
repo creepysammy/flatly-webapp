@@ -172,10 +172,11 @@ Restituisce i dati della casa dell'utente autenticato e l'elenco ordinato dei me
   ]  
 }
 ```
-  - **Errori possibili:**
+- **Errori possibili:**
   - `401 Unauthorized`: token mancante o non valido.
   - `403 Forbidden`: l'utente non appartiene ancora a nessun appartamento.
   - `500 Internal Server Error`: errore interno del server.
+  
 ---
 
 ## 7. Saldi dei coinquilini
@@ -342,6 +343,49 @@ Restituisce l'elenco dei rimborsi registrati tra i coinquilini della casa.
     }
   ]
 }
+```
+- **Errori possibili:**
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: l'utente non appartiene a nessun appartamento.
+  - `500 Internal Server Error`: errore interno del server.
+
+---
+
+## 12. Registra un rimborso
+Registra un rimborso dall'utente autenticato verso un altro coinquilino dello stesso appartamento, con protezione anti-duplicato tramite `chiave_richiesta` (generata con `crypto.randomUUID()`).
+
+- **Metodo e URL:** `POST /api/rimborsi`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Dati in ingresso (Body JSON):**
+```json
+{
+  "a_uid": "abc123xyz",
+  "importo_centesimi": 333,
+  "data": "2026-12-08",
+  "chiave_richiesta": "990e8400-e29b-41d4-a716-446655440222"
+}
+```
+- **Risposte di successo:**
+  - `201 Created`: rimborso registrato con successo.
+  - `200 OK`: richiesta duplicata con `chiave_richiesta` già presente nella stessa casa (restituisce il rimborso esistente senza duplicarlo).
+```json
+{
+  "id": 3,
+  "appartamento_id": 1,
+  "da_uid": "def456uvw",
+  "a_uid": "abc123xyz",
+  "importo_centesimi": 333,
+  "data": "2026-12-08",
+  "chiave_richiesta": "990e8400-e29b-41d4-a716-446655440222",
+  "creato_il": "2026-12-08T17:00:00.000Z"
+}
+```
+- **Errori possibili:**
+  - `400 Bad Request`: destinatario mancante o uguale al mittente, importo <= 0 o non intero, data non valida, destinatario esterno alla casa o `chiave_richiesta` mancante.
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: l'utente non appartiene a nessun appartamento.
+  - `409 Conflict`: `chiave_richiesta` già usata per un altro rimborso.
+  - `500 Internal Server Error`: errore interno del server.
 
 ---
 
@@ -550,7 +594,7 @@ Registra il voto dell'utente corrente (uno solo per sondaggio) con protezione an
   - `403 Forbidden`: sondaggio appartenente a un'altra casa.
   - `404 Not Found`: sondaggio inesistente.
   - `409 Conflict`: l'utente ha già votato a questo sondaggio (oppure `chiave_richiesta` usata altrove).
-```
+
 ---
 
 ## 23. Elenco faccende e storico completamenti
