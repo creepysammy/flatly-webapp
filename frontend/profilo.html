@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profilo e Casa - Flatly</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2313970f'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-size='18' font-weight='bold'>F</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page-card">
+    <header class="page-header">
+      <div>
+        <h1>Profilo</h1>
+        <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+      </div>
+    </header>
+
+    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 12px;"></div>
+
+    <div id="sezione-profilo" style="display: none;">
+      <!-- Dati utente -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Il tuo account</h2>
+          <span id="profilo-ruolo-badge" class="badge"></span>
+        </div>
+        <div class="profilo-dati">
+          <div><span class="meta-text">Nome e cognome</span><strong id="profilo-nome"></strong></div>
+          <div><span class="meta-text">Email</span><strong id="profilo-email"></strong></div>
+        </div>
+      </section>
+
+      <!-- Dettagli appartamento + Azioni Admin -->
+      <section class="section-card">
+        <h2>La tua casa</h2>
+        <p class="voce-titolo" id="casa-nome" style="margin-bottom: 4px;"></p>
+        <p id="casa-indirizzo" class="meta-text" style="margin-bottom: 12px;"></p>
+
+        <div class="invito-row">
+          <span class="meta-text">
+            Codice invito:
+            <strong id="casa-codice-invito" class="codice-invito-pill"></strong>
+          </span>
+          <button type="button" id="btn-copia-codice" class="btn btn-auto btn-small">
+            Copia codice
+          </button>
+        </div>
+
+        <p class="meta-text" style="margin-top: 10px;">
+          Casa creata il: <span id="casa-creato-il"></span>
+        </p>
+
+        <!-- Visibile solo ad Admin -->
+        <div id="box-admin" class="admin-box" style="display: none;">
+          <h3>Impostazioni amministratore</h3>
+
+          <form id="form-rinomina-casa" novalidate>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label for="input-nome-casa">Rinomina appartamento</label>
+              <div class="inline-form-row">
+                <input type="text" id="input-nome-casa" maxlength="100" placeholder="Nuovo nome casa" required>
+                <button type="submit" id="btn-rinomina-casa" class="btn btn-auto btn-small">Salva nome</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="rigenera-row">
+            <span class="meta-text">Genera un nuovo codice invito (invalida subito quello attuale).</span>
+            <button type="button" id="btn-rigenera-codice" class="btn btn-auto btn-small btn-danger">
+              Rigenera codice
+            </button>
+          </div>
+        </div>
+
+        <p id="nota-solo-admin" class="meta-text" style="display: none; margin-top: 12px;">
+          Solo l'amministratore può rinominare la casa o rigenerare il codice invito.
+        </p>
+      </section>
+
+      <!-- Elenco coinquilini -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Coinquilini</h2>
+          <span id="conteggio-membri" class="meta-text"></span>
+        </div>
+        <ul id="lista-membri" class="lista-membri-clean"></ul>
+      </section>
+
+      <!-- Centro notifiche -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Notifiche attive</h2>
+          <span id="conteggio-notifiche" class="tab-badge">0</span>
+        </div>
+        <ul id="lista-notifiche" class="notifiche-list"></ul>
+        <p id="notifiche-vuote" class="empty-state" style="display: none;">
+          Tutto in ordine! Nessuna notifica attiva al momento.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/profile.js"></script>
+</body>
+</html>

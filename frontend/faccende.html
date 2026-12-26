@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faccende e Turni - Flatly</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2313970f'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-size='18' font-weight='bold'>F</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page-card">
+    <header class="page-header">
+      <div>
+        <h1>Faccende e Turni</h1>
+        <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+      </div>
+    </header>
+
+    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 12px;"></div>
+    <p id="ultimo-aggiornamento" class="status-bar"></p>
+
+    <!-- Tab principali -->
+    <div class="tabs-bar" role="tablist" aria-label="Vista faccende">
+      <button type="button" id="tab-attive" class="tab-btn attiva" role="tab" aria-selected="true">
+        Turni attivi
+        <span id="badge-scadute" class="tab-badge">0</span>
+      </button>
+      <button type="button" id="tab-storico" class="tab-btn" role="tab" aria-selected="false">
+        Storico completamenti
+      </button>
+    </div>
+
+    <!-- Filtri (visibili nella tab "Turni attivi") -->
+    <div id="barra-filtri-faccende" class="filter-chips" role="group" aria-label="Filtra faccende">
+      <button type="button" class="filter-chip attiva" data-filtro="tutte">Tutte</button>
+      <button type="button" class="filter-chip" data-filtro="mie">Tocca a me</button>
+      <button type="button" class="filter-chip" data-filtro="scadute">Scadute</button>
+    </div>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2 id="titolo-lista-faccende">Turni della casa</h2>
+        <span id="conteggio-faccende" class="meta-text"></span>
+      </div>
+
+      <ul id="lista-faccende" class="lista-voci"></ul>
+      <p id="stato-vuoto" class="empty-state" style="display: none;"></p>
+    </section>
+  </main>
+
+  <!-- Bottone flottante (+) per creare una faccenda -->
+  <button type="button" id="btn-apri-faccenda" class="fab-btn" aria-label="Nuova faccenda">+</button>
+
+  <!-- Modale Crea faccenda -->
+  <div id="modal-faccenda" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-faccenda-titolo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-faccenda-titolo">Nuova faccenda ricorrente</h2>
+        <button type="button" id="btn-chiudi-faccenda" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <form id="form-faccenda" novalidate>
+        <div class="form-group">
+          <label for="input-nome-faccenda">Nome faccenda</label>
+          <input type="text" id="input-nome-faccenda" maxlength="150" placeholder="Es. Pulizia cucina, Buttare plastica" required>
+        </div>
+
+        <div class="form-group">
+          <label for="input-descrizione-faccenda">Descrizione (facoltativa)</label>
+          <textarea id="input-descrizione-faccenda" rows="3" placeholder="Es. Piano cottura, lavello e spazzare"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="select-ricorrenza">Ricorrenza</label>
+          <select id="select-ricorrenza">
+            <option value="giornaliera">Giornaliera (+1 giorno)</option>
+            <option value="settimanale" selected>Settimanale (+7 giorni)</option>
+            <option value="mensile">Mensile (+1 mese)</option>
+          </select>
+        </div>
+
+        <p class="meta-text" style="margin-bottom: 12px;">
+          La faccenda sarà assegnata inizialmente a te. A ogni completamento passerà automaticamente al coinquilino successivo.
+        </p>
+
+        <div id="errore-faccenda" class="msg-error" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-annulla-faccenda" class="btn btn-secondary">Annulla</button>
+          <button type="submit" id="btn-salva-faccenda" class="btn">Crea faccenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/chores.js"></script>
+</body>
+</html>

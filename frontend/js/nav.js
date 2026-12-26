@@ -1,4 +1,6 @@
-// js/nav.js - Barra di navigazione inferiore condivisa
+// js/nav.js - Barra di navigazione inferiore condivisa (Settimana 5 - completa)
+
+import { apiFetch } from "./api.js";
 
 const VOCI_NAV = [
   {
@@ -26,7 +28,7 @@ const VOCI_NAV = [
     id: "faccende",
     label: "Faccende",
     href: "faccende.html",
-    pronta: false,
+    pronta: true,
     icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
   },
   {
@@ -40,7 +42,7 @@ const VOCI_NAV = [
     id: "profilo",
     label: "Profilo",
     href: "profilo.html",
-    pronta: false,
+    pronta: true,
     icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
   },
 ];
@@ -65,47 +67,94 @@ function mostraToastNav(testo) {
   }, 2600);
 }
 
-export function inizializzaNav(paginaAttiva = "") {
-  if (document.getElementById("bottom-nav")) return;
+function impostaSingoloBadge(idVoce, valore) {
+  const badge = document.getElementById(`nav-badge-${idVoce}`);
+  if (!badge) return;
+  const num = Number(valore ?? 0);
+  if (num > 0) {
+    badge.textContent = num > 9 ? "9+" : String(num);
+    badge.style.display = "inline-flex";
+  } else {
+    badge.textContent = "";
+    badge.style.display = "none";
+  }
+}
 
-  const nav = document.createElement("nav");
-  nav.id = "bottom-nav";
-  nav.className = "bottom-nav";
-  nav.setAttribute("aria-label", "Navigazione principale");
+export function aggiornaBadgeNav(conteggi = {}) {
+  if ("faccende" in conteggi) {
+    impostaSingoloBadge("faccende", conteggi.faccende);
+  }
+  if ("prodotti_esauriti" in conteggi) {
+    impostaSingoloBadge("inventario", conteggi.prodotti_esauriti);
+  }
+}
 
-  const lista = document.createElement("div");
-  lista.className = "bottom-nav-inner";
-
-  VOCI_NAV.forEach((voce) => {
-    const link = document.createElement("a");
-    link.href = voce.pronta ? voce.href : "#";
-    link.className = "bottom-nav-item";
-    if (voce.id === paginaAttiva) {
-      link.classList.add("attiva");
-      link.setAttribute("aria-current", "page");
+async function caricaBadgeSilenzioso() {
+  try {
+    const dati = await apiFetch("/api/notifiche");
+    if (dati?.conteggi) {
+      aggiornaBadgeNav(dati.conteggi);
     }
-    if (!voce.pronta) {
-      link.classList.add("disattivata");
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        mostraToastNav(`"${voce.label}" sarà disponibile nelle prossime settimane.`);
-      });
-    }
+  } catch {
+    // Non blocca mai la navigazione in caso di errore temporaneo
+  }
+}
 
-    const icona = document.createElement("span");
-    icona.className = "bottom-nav-icon";
-    icona.innerHTML = voce.icon; // SVG statico interno
+export function inizializzaNav(paginaAttiva = "", opzioni = {}) {
+  const { fetchBadge = true } = opzioni;
 
-    const etichetta = document.createElement("span");
-    etichetta.className = "bottom-nav-label";
-    etichetta.textContent = voce.label;
+  if (!document.getElementById("bottom-nav")) {
+    const nav = document.createElement("nav");
+    nav.id = "bottom-nav";
+    nav.className = "bottom-nav";
+    nav.setAttribute("aria-label", "Navigazione principale");
 
-    link.appendChild(icona);
-    link.appendChild(etichetta);
-    lista.appendChild(link);
-  });
+    const lista = document.createElement("div");
+    lista.className = "bottom-nav-inner";
 
-  nav.appendChild(lista);
-  document.body.appendChild(nav);
-  document.body.classList.add("has-bottom-nav");
+    VOCI_NAV.forEach((voce) => {
+      const link = document.createElement("a");
+      link.href = voce.pronta ? voce.href : "#";
+      link.className = "bottom-nav-item";
+      if (voce.id === paginaAttiva) {
+        link.classList.add("attiva");
+        link.setAttribute("aria-current", "page");
+      }
+      if (!voce.pronta) {
+        link.classList.add("disattivata");
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          mostraToastNav(`"${voce.label}" sarà disponibile nelle prossime settimane.`);
+        });
+      }
+
+      const icona = document.createElement("span");
+      icona.className = "bottom-nav-icon";
+      icona.innerHTML = voce.icon; // SVG statico interno
+
+      if (voce.id === "faccende" || voce.id === "inventario") {
+        const badge = document.createElement("span");
+        badge.id = `nav-badge-${voce.id}`;
+        badge.className = "nav-badge";
+        badge.style.display = "none";
+        icona.appendChild(badge);
+      }
+
+      const etichetta = document.createElement("span");
+      etichetta.className = "bottom-nav-label";
+      etichetta.textContent = voce.label;
+
+      link.appendChild(icona);
+      link.appendChild(etichetta);
+      lista.appendChild(link);
+    });
+
+    nav.appendChild(lista);
+    document.body.appendChild(nav);
+    document.body.classList.add("has-bottom-nav");
+  }
+
+  if (fetchBadge) {
+    caricaBadgeSilenzioso();
+  }
 }
