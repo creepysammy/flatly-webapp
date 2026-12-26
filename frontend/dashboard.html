@@ -19,16 +19,17 @@
       </div>
     </header>
 
-    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 1rem;"></div>
+    <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 12px;"></div>
+    <p id="ultimo-aggiornamento" class="status-bar"></p>
 
-    <!-- Nascosta finché auth-guard e GET /api/appartamenti/mio non rispondono -->
     <div id="sezione-dashboard" style="display: none;">
 
-      <!-- Riepilogo appartamento -->
+      <!-- Riepilogo rapido casa -->
       <section class="section-card">
-        <h2>Riepilogo appartamento</h2>
-        <p id="info-indirizzo" class="meta-text" style="margin-bottom: 12px;"></p>
-
+        <div class="section-head">
+          <h2>Riepilogo appartamento</h2>
+          <a href="profilo.html" class="meta-text link-inline">Gestisci &rarr;</a>
+        </div>
         <div class="invito-row">
           <span class="meta-text">
             Codice invito:
@@ -38,23 +39,55 @@
             Copia codice
           </button>
         </div>
-
-        <p class="meta-text" style="margin-top: 12px;">
-          Il tuo ruolo: <strong id="info-ruolo"></strong> &middot;
-          Casa creata il: <span id="info-creato-il"></span>
+        <p class="meta-text" style="margin-top: 10px;">
+          Ruolo: <strong id="info-ruolo"></strong> &middot;
+          Membri: <strong id="info-numero-membri"></strong>
         </p>
       </section>
 
-      <!-- Elenco coinquilini -->
-      <section class="section-card">
+      <!-- Notifiche in-app -->
+      <section class="section-card" id="sezione-notifiche">
         <div class="section-head">
-          <h2>Coinquilini</h2>
-          <span id="conteggio-membri" class="meta-text"></span>
+          <h2>Notifiche</h2>
+          <span id="badge-notifiche-home" class="tab-badge">0</span>
         </div>
-        <ul id="lista-membri" class="lista-membri-clean"></ul>
+        <ul id="lista-notifiche-home" class="notifiche-list"></ul>
+        <p id="notifiche-home-vuote" class="empty-state" style="display: none;">
+          Nessun avviso urgente al momento.
+        </p>
       </section>
 
-      <!-- Moduli della casa (griglia 2x2 su tablet/desktop) -->
+      <!-- Panoramica aggregata (RNF2.1) -->
+      <section class="section-card">
+        <h2>Panoramica di oggi</h2>
+        <div class="kpi-grid">
+          <a href="spese.html" class="kpi-card">
+            <span class="kpi-label">Il tuo saldo</span>
+            <strong id="kpi-saldo" class="kpi-value">0,00 €</strong>
+            <span id="kpi-saldo-dettaglio" class="meta-text"></span>
+          </a>
+
+          <a href="sondaggi.html" class="kpi-card">
+            <span class="kpi-label">Sondaggi attivi</span>
+            <strong id="kpi-sondaggi" class="kpi-value">0</strong>
+            <span id="kpi-sondaggi-dettaglio" class="meta-text"></span>
+          </a>
+
+          <a href="faccende.html" class="kpi-card">
+            <span class="kpi-label">Le tue prossime faccende</span>
+            <ul id="kpi-faccende-lista" class="kpi-list"></ul>
+            <span id="kpi-faccende-vuoto" class="meta-text" style="display: none;">Nessuna faccenda assegnata.</span>
+          </a>
+
+          <a href="inventario.html" class="kpi-card">
+            <span class="kpi-label">Da comprare</span>
+            <strong id="kpi-inventario-count" class="kpi-value">0</strong>
+            <ul id="kpi-inventario-lista" class="kpi-list"></ul>
+          </a>
+        </div>
+      </section>
+
+      <!-- Moduli della casa (tutti attivi) -->
       <section class="section-card">
         <h2>Moduli della casa</h2>
         <div class="moduli-grid">
@@ -73,13 +106,10 @@
             <p>Votazioni interne tra coinquilini.</p>
           </a>
 
-          <article class="modulo-card modulo-card-disabled">
-            <div class="modulo-card-top">
-              <h3>Faccende e Turni</h3>
-              <span class="badge">Settimana 5</span>
-            </div>
-            <p>Suddivisione pulizie e scadenze.</p>
-          </article>
+          <a href="faccende.html" class="modulo-card">
+            <h3>Faccende e Turni</h3>
+            <p>Suddivisione pulizie, scadenze e storico.</p>
+          </a>
         </div>
       </section>
 

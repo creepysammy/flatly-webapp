@@ -453,7 +453,7 @@ async function init() {
 
   inizializzaNav("inventario");
 
-  const utente = sessione.utente || sessione;
+  const utente = sessione.profilo || sessione.utente || sessione;
   const nome = [utente?.nome, utente?.cognome].filter(Boolean).join(" ").trim()
     || utente?.email
     || "coinquilino";
