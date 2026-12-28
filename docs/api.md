@@ -839,3 +839,74 @@ Genera un nuovo codice invito univoco a 8 caratteri esadecimali invalidando imme
 - **Errori possibili:**
   - `401 Unauthorized`: token mancante o non valido.
   - `403 Forbidden`: utente senza casa oppure ruolo diverso da `admin`.
+
+---
+
+## 31. Esci dall'appartamento corrente
+Rimuove l'utente autenticato dalla propria casa solo se il saldo calcolato in centesimi interi è esattamente `0`. Gestisce riassegnazione delle faccende al membro successivo, promozione del membro entrato per primo se esce l'ultimo `admin` ed eliminazione della casa (`ON DELETE CASCADE`) se esce l'ultimo membro.
+
+- **Metodo e URL:** `POST /api/appartamenti/mio/esci`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
+- **Risposta `200 OK`:**
+```json
+{
+  "messaggio": "Sei uscito dall’appartamento con successo.",
+  "casa_eliminata": false,
+  "nuovo_admin_uid": null,
+  "faccende_riassegnate": 1
+}
+```
+- **Errori possibili:**
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: l'utente non appartiene a nessun appartamento.
+  - `409 Conflict`: saldo diverso da `0` (include `saldo_centesimi`).
+  - `500 Internal Server Error`: errore interno del server.
+
+---
+
+## 32. Rimuovi un coinquilino (solo Admin)
+Permette all'Amministratore di rimuovere un altro membro dello stesso appartamento applicando le stesse regole dell'uscita volontaria (saldo `0`, riassegnazione faccende, eliminazione casa se ultimo membro). Non consente l'auto-rimozione (per quella si usa `POST /api/appartamenti/mio/esci`).
+
+- **Metodo e URL:** `DELETE /api/membri/:uid`
+- **Autenticazione:** Sì (Token Firebase + appartenenza alla casa + ruolo `admin`)
+- **Risposta `200 OK`:**
+```json
+{
+  "messaggio": "Membro rimosso dall’appartamento con successo.",
+  "uid_rimosso": "def456uvw",
+  "casa_eliminata": false,
+  "nuovo_admin_uid": null,
+  "faccende_riassegnate": 0
+}
+```
+- **Errori possibili:**
+  - `400 Bad Request`: UID non valido o tentativo di rimuovere se stessi.
+  - `401 Unauthorized`: token mancante o non valido.
+  - `403 Forbidden`: utente senza casa oppure ruolo diverso da `admin`.
+  - `404 Not Found`: membro inesistente in questo appartamento.
+  - `409 Conflict`: il membro ha saldo diverso da `0` (include `saldo_centesimi`).
+  - `500 Internal Server Error`: errore interno del server.
+
+---
+
+## 33. Richiedi cancellazione account
+Salva la richiesta in `richieste_cancellazione` (`stato: "in_attesa"`) e invia una notifica email agli amministratori tramite SMTP/Nodemailer. Funziona anche se l'utente è già uscito dalla casa; se l'invio dell'email fallisce, la richiesta resta comunque salvata.
+
+- **Metodo e URL:** `POST /api/utenti/me/cancellazione`
+- **Autenticazione:** Sì (Token Firebase)
+- **Risposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "utente_uid": "abc123xyz",
+  "richiesta_il": "2026-12-28T17:00:00.000Z",
+  "stato": "in_attesa",
+  "email_inviata": true,
+  "messaggio": "Richiesta inviata: sarà evasa entro 30 giorni."
+}
+```
+- **Errori possibili:**
+  - `401 Unauthorized`: token mancante o non valido.
+  - `404 Not Found`: profilo utente non trovato.
+  - `409 Conflict`: esiste già una richiesta di cancellazione in attesa.
+  - `500 Internal Server Error`: errore interno del server.
