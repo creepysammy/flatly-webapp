@@ -5,6 +5,15 @@ Applicazione web mobile-first per coordinare spese, saldi, rimborsi, inventario,
 - **Demo online:** [https://flatly-webapp.onrender.com](https://flatly-webapp.onrender.com)
 - **Nota sul piano gratuito:** se il server è inattivo (*cold start*), il primo caricamento può richiedere alcuni secondi.
 
+## Funzionalità principali
+- **Account e accesso:** registrazione con consenso privacy (`privacy.html`), login e recupero password tramite Firebase Authentication, guardie di accesso sulle pagine protette e richiesta di cancellazione account (`RNF4.3`).
+- **Gestione appartamento:** creazione di una nuova casa o ingresso tramite codice invito di 6 caratteri; impostazioni riservate all'Amministratore (rinomina appartamento, rigenerazione codice invito, rimozione coinquilini con saldo `0,00 €`) e uscita volontaria dalla casa (`RF1.4`) con riassegnazione faccende, eventuale successione admin ed eliminazione casa se ultimo membro.
+- **Spese, saldi e rimborsi:** importi gestiti in centesimi interi, divisione equa o personalizzata, saldi netti a somma zero e registrazione rimborsi con chiave univoca anti-duplicato (`chiave_richiesta`).
+- **Inventario e lista "Da Comprare":** gestione della dispensa, segnalazione rapida di prodotti *In esaurimento* o *Esaurito* con trasferimento automatico in lista della spesa e proposta di registrazione spesa al ripristino.
+- **Sondaggi decisionali:** creazione sondaggi con almeno 2 opzioni e scadenza, voto singolo per membro, chiusura automatica (a scadenza o al voto di tutti) e storico esiti.
+- **Faccende e turni:** turnazione sequenziale automatica (*Round-Robin*), riquadro *Di turno oggi* in `faccende.html`, riepilogo *I tuoi turni* in Home e completamento con storico e ricalcolo scadenze.
+- **Dashboard e notifiche in-app:** vista aggregata della casa, barra di navigazione mobile-first con badge e campanella notifiche con aggiornamento periodico (*polling* ogni 20 secondi).
+
 ## Stack Tecnologico
 - **Front-End:** HTML5, CSS3 (Mobile-First), JavaScript Vanilla (`frontend/`)
 - **Back-End:** Node.js + Express 5 (`backend/`), con compressione HTTP (`compression`), rate limiting (`express-rate-limit`) e invio e-mail tramite `nodemailer` (SMTP); serve anche i file statici del Front-End
@@ -52,6 +61,23 @@ flatly-webapp/
 │   ├── index.js                                    # Entrypoint Express (con compressione HTTP)
 │   └── package.json
 ├── frontend/                                       # Pagine HTML, CSS (css/style.css) e JS (js/)
+│   ├── css/
+│   │   └── style.css                               # Stili mobile-first (360 px → desktop)
+│   ├── js/
+│   │   ├── api.js                                  # Wrapper centralizzato fetch, token e gestione errori
+│   │   ├── auth-guard.js                           # Protezione rotte e verifica sessione/casa
+│   │   ├── auth.js                                 # Logica login, registrazione e recupero password
+│   │   ├── casa.js                                 # Creazione appartamento e ingresso con codice invito
+│   │   ├── chores.js                               # Turni, scadenze e riquadro "Di turno oggi"
+│   │   ├── dashboard.js                            # Dashboard aggregata e riquadro "I tuoi turni"
+│   │   ├── expenses.js                             # Spese, saldi netti e rimborsi
+│   │   ├── firebase-config.js                      # Configurazione client Firebase Authentication
+│   │   ├── inventory.js                            # Dispensa e lista "Da Comprare"
+│   │   ├── nav.js                                  # Barra di navigazione inferiore e badge
+│   │   ├── notifications.js                        # Campanella e dropdown notifiche in-app
+│   │   ├── polling.js                              # Aggiornamento periodico (20 s)
+│   │   ├── polls.js                                # Sondaggi attivi, voto e storico esiti
+│   │   └── profile.js                              # Profilo, admin, uscita casa e cancellazione account
 │   ├── index.html                                  # Login e recupero password
 │   ├── register.html                               # Registrazione e consenso privacy
 │   ├── privacy.html                                # Informativa sulla privacy
@@ -66,7 +92,11 @@ flatly-webapp/
 │   ├── api.md                                      # Contratto completo delle API REST (33 endpoint)
 │   ├── schema-db.md                                # Diagramma ER e vincoli PostgreSQL
 │   ├── procedura-cancellazione.md                  # Procedura manuale cancellazione account (30 giorni)
-│   └── requisiti.md                                # Tracciamento requisiti RF/RNF
+│   ├── requisiti.md                                # Tracciamento requisiti RF/RNF
+│   ├── manuale-utente.md                           # Guida d'uso per i coinquilini
+│   ├── casi-d-uso.md                               # Casi d'uso principali (UC1–UC13)
+│   ├── test-manuali.md                             # Report test manuali, responsività e usabilità
+│   └── test-browser.md                             # Matrice compatibilità browser (RNF5.1)
 ├── docker-compose.yml
 └── .env.example                                    # Elenco variabili richieste (senza segreti)
 ```
@@ -99,6 +129,8 @@ Copia `.env.example` in `.env` nella root del progetto (`.env` è escluso da Git
 
 > Se le variabili `SMTP_*` o `ADMIN_NOTIFY_EMAIL` non sono configurate (o il server SMTP non risponde), la richiesta di cancellazione viene comunque salvata su PostgreSQL e l'errore viene registrato nei log del server.
 
+> **Nota Front-End:** per collegare il client a un proprio progetto Firebase in locale, aggiorna le credenziali pubbliche della Web App in `frontend/js/firebase-config.js`.
+
 ## Avvio rapido con Docker
 Dalla cartella principale del repository:
 
@@ -123,11 +155,23 @@ docker exec -it flatly-backend npm test
 
 Copertura attuale: **26 test** (divisione equa/personalizzata, saldi a somma zero, idempotenza spese/rimborsi/voti/completamenti, inventario e duplicati, chiusura automatica sondaggi, turnazione faccende, notifiche, dashboard aggregata, permessi admin, controllo accessi `403`, uscita/rimozione membri con saldo `0`, passaggio ruolo admin, eliminazione casa dell'ultimo membro, richiesta cancellazione account e resilienza SMTP).
 
+## Test manuali e usabilità
+Oltre ai test automatici lato server, la validazione Front-End documentata in [`docs/test-manuali.md`](docs/test-manuali.md) e [`docs/test-browser.md`](docs/test-browser.md) copre:
+- **Usabilità (`RNF1.1`):** prova cronometrata su 4 utenti al primo utilizzo senza istruzioni esterne — tempo medio **2 min 16 s** per registrazione, ingresso in casa e prima spesa (< 3 minuti).
+- **Efficienza d'uso (`RNF1.2`):** prodotto esaurito segnalato in **2 tocchi** (già registrato) o **4 tocchi** (nuovo); completamento turno in **3 tocchi** dalla schermata principale (≤ 4 interazioni).
+- **Responsività (`RNF1.3`):** verifica layout tra `360 px` e `1920 px` senza scorrimento orizzontale e senza perdita di funzionalità.
+- **Compatibilità browser (`RNF5.1`):** test manuali superati sulle ultime due versioni stabili di Google Chrome, Apple Safari, Mozilla Firefox e Microsoft Edge.
+- **Disponibilità e rete (`RNF3.1` / `RNF3.2`):** `RNF3.1` sotto la soglia del 99% per lo spegnimento automatico dopo 15 minuti del piano gratuito di Render (*cold start*); per `RNF3.2` è verificata l'idempotenza lato server, mentre la caduta improvvisa di rete non è stata simulata direttamente.
+
 ## Documentazione
 - **Contratto API (33 endpoint):** [`docs/api.md`](docs/api.md)
 - **Schema Database (ER):** [`docs/schema-db.md`](docs/schema-db.md)
 - **Procedura cancellazione account:** [`docs/procedura-cancellazione.md`](docs/procedura-cancellazione.md)
 - **Matrice requisiti:** [`docs/requisiti.md`](docs/requisiti.md)
+- **Manuale utente:** [`docs/manuale-utente.md`](docs/manuale-utente.md)
+- **Casi d'uso (UC1–UC13):** [`docs/casi-d-uso.md`](docs/casi-d-uso.md)
+- **Report test manuali e usabilità:** [`docs/test-manuali.md`](docs/test-manuali.md)
+- **Compatibilità browser (`RNF5.1`):** [`docs/test-browser.md`](docs/test-browser.md)
 
 ## Team
 - **Pisellk (Utente A):** Front-End (`frontend/`), UX, test manuali, manuale utente e casi d'uso
