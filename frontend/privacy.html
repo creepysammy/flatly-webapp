@@ -22,7 +22,8 @@
         degli utenti che utilizzano <strong>Flatly</strong>, in conformit&agrave; al Regolamento (UE) 2016/679
         (GDPR). Flatly &egrave; un progetto web accademico sviluppato per la gestione condivisa della
         convivenza domestica. Per richieste relative alla privacy &egrave; possibile contattare il team di
-        sviluppo attraverso i canali ufficiali del progetto.
+        sviluppo all'indirizzo email
+        <a href="mailto:INSERISCI_EMAIL_DI_CONTATTO@ESEMPIO.COM">INSERISCI_EMAIL_DI_CONTATTO@ESEMPIO.COM</a>.
       </p>
     </section>
 
@@ -30,8 +31,8 @@
       <h2>2. Dati Personali Raccolti</h2>
       <p>Durante la registrazione e l'utilizzo dell'applicazione vengono trattati esclusivamente:</p>
       <ul style="padding-left: 1.4rem; margin-top: 0.5rem;">
-        <li><strong>Dati di account:</strong> nome, indirizzo email e identificativo univoco utente (UID) generato da Firebase Authentication.</li>
-        <li><strong>Dati operativi dell'appartamento:</strong> nome della casa, codice di invito, ruolo (coinquilino o amministratore), spese, quote e rimborsi registrati, faccende domestiche e turni, articoli dell'inventario/lista della spesa, voti nei sondaggi e notifiche in-app.</li>
+        <li><strong>Dati di account:</strong> nome, cognome, indirizzo email e identificativo univoco utente (UID) generato da Firebase Authentication.</li>
+        <li><strong>Dati operativi dell'appartamento:</strong> nome e indirizzo della casa (facoltativo), codice di invito, ruolo (coinquilino o amministratore), spese, quote e rimborsi registrati, faccende domestiche e turni, articoli dell'inventario/lista della spesa, voti nei sondaggi e notifiche in-app.</li>
         <li><strong>Dati tecnici di sessione:</strong> token di autenticazione necessari per mantenere attiva la sessione in sicurezza.</li>
       </ul>
     </section>
@@ -48,7 +49,18 @@
     </section>
 
     <section style="margin-bottom: 1.25rem;">
-      <h2>4. Sicurezza e Modalit&agrave; di Conservazione</h2>
+      <h2>4. Fornitori di Servizi Esterni</h2>
+      <p>Per l'erogazione tecnica del servizio Flatly si avvale dei seguenti fornitori:</p>
+      <ul style="padding-left: 1.4rem; margin-top: 0.5rem;">
+        <li><strong>Firebase Authentication (Google):</strong> gestione dell'autenticazione, delle password e dei token di accesso.</li>
+        <li><strong>Render:</strong> hosting dell'applicazione web e dell'infrastruttura server in HTTPS.</li>
+        <li><strong>Neon:</strong> database PostgreSQL cloud per la memorizzazione dei dati dell'applicazione.</li>
+        <li><strong>Resend:</strong> invio delle notifiche email tecniche (es. richieste di cancellazione account).</li>
+      </ul>
+    </section>
+
+    <section style="margin-bottom: 1.25rem;">
+      <h2>5. Sicurezza e Modalit&agrave; di Conservazione</h2>
       <p>
         Le credenziali di accesso (password) sono gestite e protette direttamente da
         <strong>Firebase Authentication</strong> mediante crittografia e comunicazioni protette (HTTPS):
@@ -62,11 +74,11 @@
     </section>
 
     <section style="margin-bottom: 1.25rem;">
-      <h2>5. Diritti dell'Utente (Artt. 15&ndash;22 GDPR)</h2>
+      <h2>6. Diritti dell'Utente (Artt. 15&ndash;22 GDPR)</h2>
       <p>In qualsiasi momento ogni utente pu&ograve; esercitare i diritti previsti dal GDPR, tra cui:</p>
       <ul style="padding-left: 1.4rem; margin-top: 0.5rem;">
         <li><strong>Accesso e rettifica:</strong> visualizzare e aggiornare i propri dati personali dal profilo.</li>
-        <li><strong>Cancellazione (diritto all'oblio, Art. 17):</strong> richiedere l'eliminazione definitiva dell'account e dei dati personali associati (previa regolarizzazione di eventuali saldi pendenti nell'appartamento, ove applicabile).</li>
+        <li><strong>Cancellazione (diritto all'oblio, Art. 17):</strong> richiedere l'eliminazione dell'account tramite il profilo (previa regolarizzazione di eventuali saldi pendenti nell'appartamento). La cancellazione e la rimozione dei dati personali avvengono entro <strong>30 giorni</strong> dalla richiesta; lo storico delle spese e dei rimborsi resta conservato in forma anonimizzata per preservare l'integrit&agrave; contabile degli altri coinquilini.</li>
         <li><strong>Limitazione, portabilit&agrave; e opposizione:</strong> richiedere la limitazione o l'esportazione dei propri dati e opporsi al trattamento.</li>
       </ul>
     </section>
@@ -78,3 +90,4 @@
   </main>
 </body>
 </html>
+
