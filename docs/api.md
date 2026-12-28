@@ -352,13 +352,14 @@ Restituisce l'elenco dei rimborsi registrati tra i coinquilini della casa.
 ---
 
 ## 12. Registra un rimborso
-Registra un rimborso dall'utente autenticato verso un altro coinquilino dello stesso appartamento, con protezione anti-duplicato tramite `chiave_richiesta` (generata con `crypto.randomUUID()`).
+Registra un rimborso tra due coinquilini dello stesso appartamento (`da_uid` e `a_uid`), con protezione anti-duplicato tramite `chiave_richiesta` (generata con `crypto.randomUUID()`).
 
 - **Metodo e URL:** `POST /api/rimborsi`
 - **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
 - **Dati in ingresso (Body JSON):**
 ```json
 {
+  "da_uid": "def456uvw",
   "a_uid": "abc123xyz",
   "importo_centesimi": 333,
   "data": "2026-12-08",
@@ -381,10 +382,10 @@ Registra un rimborso dall'utente autenticato verso un altro coinquilino dello st
 }
 ```
 - **Errori possibili:**
-  - `400 Bad Request`: destinatario mancante o uguale al mittente, importo <= 0 o non intero, data non valida, destinatario esterno alla casa o `chiave_richiesta` mancante.
+  - `400 Bad Request`: mittente (`da_uid`) o destinatario (`a_uid`) mancanti, uguali o esterni alla casa, importo <= 0 o non intero, data non valida o `chiave_richiesta` mancante.
   - `401 Unauthorized`: token mancante o non valido.
   - `403 Forbidden`: l'utente non appartiene a nessun appartamento.
-  - `409 Conflict`: `chiave_richiesta` già usata per un altro rimborso.
+  - `409 Conflict`: `chiave_richiesta` già usata in un altro appartamento.
   - `500 Internal Server Error`: errore interno del server.
 
 ---
@@ -789,8 +790,19 @@ Raccoglie in un'unica chiamata HTTP tutti i dati necessari alla schermata princi
     "attivi_count": 1,
     "da_votare_count": 1
   },
-  "notifiche": [],
+    "notifiche": [
+    {
+      "tipo": "prodotto_esaurito",
+      "titolo": "Detersivo piatti",
+      "messaggio": "Prodotto esaurito: aggiunto alla lista Da Comprare.",
+      "riferimento_id": 7,
+      "link": "/inventario.html",
+      "urgente": false,
+      "data": "2026-12-16T17:20:00.000Z"
+    }
+  ],
   "notifiche_count": 1
+
 }
 ```
 - **Errori possibili:** `401 Unauthorized`, `403 Forbidden`, `500 Internal Server Error`.
