@@ -113,6 +113,21 @@ CREATE TABLE IF NOT EXISTS faccende_completamenti (
     chiave_richiesta VARCHAR(64) UNIQUE NOT NULL
 );
 
+-- Richieste di cancellazione account (RNF4.3)
+CREATE TABLE IF NOT EXISTS richieste_cancellazione (
+    id SERIAL PRIMARY KEY,
+    utente_uid VARCHAR(128) NOT NULL REFERENCES utenti(firebase_uid),
+    richiesta_il TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    stato VARCHAR(30) NOT NULL DEFAULT 'in_attesa'
+        CHECK (stato IN ('in_attesa', 'completata', 'annullata'))
+);
+
+-- Impedisce doppie richieste aperte per lo stesso utente
+CREATE UNIQUE INDEX IF NOT EXISTS idx_richieste_canc_in_attesa
+    ON richieste_cancellazione (utente_uid)
+    WHERE stato = 'in_attesa';
+
+
 -- Indici SQL su appartamento_id e utente_uid per rispettare i tempi di caricamento (RNF2.1)
 CREATE INDEX IF NOT EXISTS idx_membri_appartamento_id ON membri_appartamento (appartamento_id);
 CREATE INDEX IF NOT EXISTS idx_spese_appartamento_id ON spese (appartamento_id);
