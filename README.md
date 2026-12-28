@@ -174,5 +174,5 @@ Oltre ai test automatici lato server, la validazione Front-End documentata in [`
 - **Compatibilità browser (`RNF5.1`):** [`docs/test-browser.md`](docs/test-browser.md)
 
 ## Team
-- **Pisellk (Utente A):** Front-End (`frontend/`), UX, test manuali, manuale utente e casi d'uso
-- **Samuel (Utente B):** Back-End (`backend/`), Database, Firebase Admin, sicurezza, Docker, deploy e test automatici
+- **Piepoli Alessandro (Utente A):** Front-End (`frontend/`), UX, test manuali, manuale utente e casi d'uso
+- **Tamburrano Samuele (Utente B):** Back-End (`backend/`), Database, Firebase Admin, sicurezza, Docker, deploy e test automatici
