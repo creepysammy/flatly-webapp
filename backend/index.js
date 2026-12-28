@@ -16,6 +16,8 @@ const faccendeRoutes = require('./routes/faccende');
 const compression = require('compression');
 const dashboardRoutes = require('./routes/dashboard');
 const gestioneCasaRoutes = require('./routes/gestioneCasa');
+const accountRoutes = require('./routes/account');
+
 
 
 
@@ -266,6 +268,7 @@ app.use('/api', sondaggiRoutes);
 app.use('/api', faccendeRoutes);
 app.use('/api', dashboardRoutes);
 app.use('/api', gestioneCasaRoutes);
+app.use('/api', accountRoutes);
 
 
 app.listen(PORT, () => {
