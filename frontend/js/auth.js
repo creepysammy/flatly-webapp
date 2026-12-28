@@ -98,7 +98,19 @@ if (formRegistrazione) {
     setLoading(btnSubmit, true, "Registrazione...");
 
     try {
-      const credenziali = await createUserWithEmailAndPassword(auth, email, password);
+      let credenziali;
+      try {
+        credenziali = await createUserWithEmailAndPassword(auth, email, password);
+      } catch (errore) {
+        if (errore.code !== "auth/email-already-in-use") throw errore;
+        // Account Firebase rimasto senza profilo: si accede e si completa il salvataggio
+        credenziali = await signInWithEmailAndPassword(auth, email, password);
+        const giaRegistrato = await apiFetch("/api/me").then(
+          () => true,
+          (e) => { if (e.status === 404) return false; throw e; }
+        );
+        if (giaRegistrato) throw errore;
+      }
       utenteCreato = true;
 
       await updateProfile(credenziali.user, {

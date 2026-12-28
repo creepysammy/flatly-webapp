@@ -6,7 +6,6 @@ const cors = require('cors');
 const pool = require('./db/pool');
 const verificaToken = require('./middleware/verificaToken');
 
-const crypto = require('crypto');
 const verificaAppartenenza = require('./middleware/appartenenza');
 const { limiterInvito } = require('./middleware/ratelimit');
 const finanzeRoutes = require('./routes/finanze');
@@ -17,6 +16,7 @@ const compression = require('compression');
 const dashboardRoutes = require('./routes/dashboard');
 const gestioneCasaRoutes = require('./routes/gestioneCasa');
 const accountRoutes = require('./routes/account');
+const { generaCodiceInvito } = require('./utils/codiceInvito');
 
 
 
@@ -44,14 +44,6 @@ if (process.env.NODE_ENV !== 'production') {
 // Serve i file statici del front-end
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-function generaCodiceInvito() {
-  const caratteri = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let codice = 'FLT-';
-  for (let i = 0; i < 6; i++) {
-    codice += caratteri[crypto.randomInt(0, caratteri.length)];
-  }
-  return codice;
-}
 
 // Rotta di verifica stato server + database
 app.get('/api/health', async (req, res) => {
@@ -226,6 +218,9 @@ app.post('/api/appartamenti/entra', limiterInvito, verificaToken, async (req, re
       ruolo: 'membro',
     });
   } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ errore: 'Fai già parte di un appartamento.' });
+    }
     if (err.code === '23503') {
       return res.status(404).json({ errore: 'Profilo utente non trovato. Completa prima la registrazione.' });
     }
