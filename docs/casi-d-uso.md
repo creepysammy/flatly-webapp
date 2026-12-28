@@ -75,7 +75,7 @@ Documentazione dei **13 casi d'uso principali** del sistema **Flatly**, coerente
 - **Flusso principale:**
   1. L'utente visualizza i propri dati anagrafici, il ruolo e lo stato dell'appartamento su `profilo.html`.
   2. Nella sezione di gestione account seleziona **Richiedi cancellazione account** e conferma esplicitamente.
-  3. Il server registra la richiesta in `richieste_cancellazione` (`stato: "in_attesa"`) e tenta l'invio della notifica e-mail agli amministratori via SMTP.
+  3. Il server registra la richiesta in `richieste_cancellazione` (`stato: "in_attesa"`) e tenta l'invio della notifica e-mail agli amministratori via API HTTPS di Resend (o SMTP se `RESEND_API_KEY` non è impostata).
   4. L'interfaccia mostra il messaggio *"Richiesta inviata: sarà evasa entro 30 giorni."* e disabilita il pulsante.
 - **Eccezioni:**
   - *Richiesta già presente:* risposta `409 Conflict`, il pulsante resta bloccato.
@@ -212,4 +212,4 @@ Rispetto ai nomi preliminari comparsi nei diagrammi UML della Relazione Finale, 
 - ingresso casa: `POST /api/appartamenti/entra` (invece di `/join`);
 - ripristino articolo acquistato: `POST /api/inventario/:id/ripristina` (invece di `/api/lista-spesa/{id}/acquistato`);
 - rimozione membro: `DELETE /api/membri/:uid`;
-- richiesta cancellazione GDPR: `POST /api/utenti/me/cancellazione` salvata su `richieste_cancellazione` con notifica SMTP (invece di `DELETE /api/me`).
+- richiesta cancellazione GDPR: `POST /api/utenti/me/cancellazione` salvata su `richieste_cancellazione` con notifica via Resend/SMTP (invece di `DELETE /api/me`).
