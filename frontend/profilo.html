@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Profilo e Casa - Flatly</title>
+  <title>Profilo - Flatly</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2313970f'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-size='18' font-weight='bold'>F</text></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,32 +15,39 @@
         <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
       </div>
       <div class="header-actions">
-        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci dall'account</button>
       </div>
     </header>
 
     <div id="msg-feedback" class="msg-error" role="alert" style="display: none; margin-bottom: 12px;"></div>
 
     <div id="sezione-profilo" style="display: none;">
-      <!-- Dati utente -->
+
+      <!-- Il tuo account -->
       <section class="section-card">
         <div class="section-head">
           <h2>Il tuo account</h2>
-          <span id="profilo-ruolo-badge" class="badge"></span>
+          <span id="profilo-ruolo-badge" class="badge">Membro</span>
         </div>
-        <div class="profilo-dati">
-          <div><span class="meta-text">Nome e cognome</span><strong id="profilo-nome"></strong></div>
-          <div><span class="meta-text">Email</span><strong id="profilo-email"></strong></div>
+        <div class="profilo-grid">
+          <div class="profilo-campo">
+            <span class="meta-text">Nome e cognome</span>
+            <strong id="profilo-nome">-</strong>
+          </div>
+          <div class="profilo-campo">
+            <span class="meta-text">Email</span>
+            <strong id="profilo-email">-</strong>
+          </div>
         </div>
       </section>
 
-      <!-- Dettagli appartamento + Azioni Admin -->
+      <!-- La tua casa -->
       <section class="section-card">
         <h2>La tua casa</h2>
-        <p class="voce-titolo" id="casa-nome" style="margin-bottom: 4px;"></p>
-        <p id="casa-indirizzo" class="meta-text" style="margin-bottom: 12px;"></p>
+        <p class="casa-titolo"><strong id="casa-nome">-</strong></p>
+        <p id="casa-indirizzo" class="meta-text">-</p>
 
-        <div class="invito-row">
+        <div class="invito-row" style="margin-top: 12px;">
           <span class="meta-text">
             Codice invito:
             <strong id="casa-codice-invito" class="codice-invito-pill"></strong>
@@ -51,46 +58,50 @@
         </div>
 
         <p class="meta-text" style="margin-top: 10px;">
-          Casa creata il: <span id="casa-creato-il"></span>
+          Casa creata il: <span id="casa-creato-il">-</span>
         </p>
 
-        <!-- Visibile solo ad Admin -->
+        <!-- Impostazioni visibili solo all'Admin -->
         <div id="box-admin" class="admin-box" style="display: none;">
           <h3>Impostazioni amministratore</h3>
 
           <form id="form-rinomina-casa" novalidate>
-            <div class="form-group" style="margin-bottom: 8px;">
-              <label for="input-nome-casa">Rinomina appartamento</label>
-              <div class="inline-form-row">
-                <input type="text" id="input-nome-casa" maxlength="100" placeholder="Nuovo nome casa" required>
-                <button type="submit" id="btn-rinomina-casa" class="btn btn-auto btn-small">Salva nome</button>
-              </div>
+            <label for="input-nome-casa">Rinomina appartamento</label>
+            <div class="inline-form-row">
+              <input type="text" id="input-nome-casa" maxlength="100" placeholder="Nuovo nome appartamento" required>
+              <button type="submit" id="btn-rinomina-casa" class="btn btn-auto btn-small">
+                Salva nome
+              </button>
             </div>
           </form>
 
-          <div class="rigenera-row">
+          <div class="admin-danger-row">
             <span class="meta-text">Genera un nuovo codice invito (invalida subito quello attuale).</span>
             <button type="button" id="btn-rigenera-codice" class="btn btn-auto btn-small btn-danger">
               Rigenera codice
             </button>
           </div>
+
+          <p class="meta-text" style="margin-top: 10px;">
+            Per rimuovere un coinquilino (possibile solo con saldo 0,00 €), usa il pulsante «Rimuovi» nella sezione <strong>Coinquilini</strong> qui sotto.
+          </p>
         </div>
 
-        <p id="nota-solo-admin" class="meta-text" style="display: none; margin-top: 12px;">
-          Solo l'amministratore può rinominare la casa o rigenerare il codice invito.
+        <p id="nota-solo-admin" class="meta-text" style="margin-top: 10px; display: none;">
+          Solo l'amministratore può rinominare la casa, rigenerare il codice invito o rimuovere un coinquilino.
         </p>
       </section>
 
-      <!-- Elenco coinquilini -->
+      <!-- Coinquilini (con saldo e bottone Rimuovi solo per Admin su saldo 0) -->
       <section class="section-card">
         <div class="section-head">
           <h2>Coinquilini</h2>
           <span id="conteggio-membri" class="meta-text"></span>
         </div>
-        <ul id="lista-membri" class="lista-membri-clean"></ul>
+        <ul id="lista-membri" class="membri-list"></ul>
       </section>
 
-      <!-- Centro notifiche -->
+      <!-- Notifiche attive -->
       <section class="section-card">
         <div class="section-head">
           <h2>Notifiche attive</h2>
@@ -101,6 +112,45 @@
           Tutto in ordine! Nessuna notifica attiva al momento.
         </p>
       </section>
+
+      <!-- Zona pericolosa: Uscita casa (RF1.4) e Cancellazione account (RNF4.3) -->
+      <section class="section-card danger-zone-card">
+        <h2>Gestione appartamento e account</h2>
+
+        <div class="danger-item">
+          <div>
+            <h3 class="danger-title">Esci dall'Appartamento</h3>
+            <p class="meta-text">
+              Puoi uscire solo se il tuo saldo è esattamente <strong>0,00 €</strong>. Eventuali faccende assegnate a te passeranno al coinquilino successivo; se sei l'unico membro rimasto, la casa verrà eliminata.
+            </p>
+            <p id="uscita-saldo-info" class="meta-text" style="margin-top: 6px;"></p>
+          </div>
+          <div class="danger-actions">
+            <button type="button" id="btn-esci-casa" class="btn btn-auto btn-danger">
+              Esci dall'Appartamento
+            </button>
+          </div>
+          <div id="msg-uscita" class="zona-msg" role="alert" style="display: none;"></div>
+        </div>
+
+        <hr class="danger-divider">
+
+        <div class="danger-item">
+          <div>
+            <h3 class="danger-title">Richiedi cancellazione account</h3>
+            <p class="meta-text">
+              Invia una richiesta agli amministratori per eliminare il tuo account e anonimizzare i tuoi dati personali entro 30 giorni (<a href="privacy.html" class="link-inline">informativa privacy</a>).
+            </p>
+          </div>
+          <div class="danger-actions">
+            <button type="button" id="btn-cancella-account" class="btn btn-auto btn-danger-outline">
+              Richiedi cancellazione account
+            </button>
+          </div>
+          <div id="msg-cancellazione" class="zona-msg" role="status" style="display: none;"></div>
+        </div>
+      </section>
+
     </div>
   </main>
 
