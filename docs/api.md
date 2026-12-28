@@ -753,7 +753,7 @@ Raccoglie in un'unica chiamata HTTP tutti i dati necessari alla schermata princi
   "appartamento": {
     "id": 1,
     "nome": "Casa Milano",
-    "codice_invito": "A1B2C3D4",
+    "codice_invito": "FLT-8K2P9Q",
     "numero_membri": 3,
     "mio_ruolo": "admin"
   },
@@ -825,7 +825,7 @@ Permette all'Amministratore di cambiare il nome dell'appartamento.
 {
   "id": 1,
   "nome": "Casa Navigli",
-  "codice_invito": "A1B2C3D4"
+  "codice_invito": "FLT-8K2P9Q"
 }
 ```
 - **Errori possibili:**

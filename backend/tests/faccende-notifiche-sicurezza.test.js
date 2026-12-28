@@ -343,7 +343,7 @@ describe('API Faccende, Notifiche, Dashboard, Gestione Casa e Sicurezza (Settima
     assert.equal(rigeneraAdmin.status, 200);
     const casaCodiceNuovo = await rigeneraAdmin.json();
     assert.notEqual(casaCodiceNuovo.codice_invito, codiceCasaA);
-    assert.equal(casaCodiceNuovo.codice_invito.length, 8);
+      assert.match(casaCodiceNuovo.codice_invito, /^FLT-[A-HJ-NP-Z2-9]{6}$/);
   });
 
   it('Sicurezza trasversale (RNF4.2): utente senza casa riceve 403 ovunque e utente esterno è bloccato sulle risorse altrui', async () => {

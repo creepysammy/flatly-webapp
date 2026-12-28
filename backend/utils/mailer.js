@@ -23,8 +23,9 @@ function creaTransporter() {
 async function inviaNotificaCancellazione({ utente, richiesta }) {
   const destinatari = process.env.ADMIN_NOTIFY_EMAIL;
   const transporter = creaTransporter();
+  const apiKey = process.env.RESEND_API_KEY;
 
-  if (!transporter || !destinatari) {
+  if ((!apiKey && !transporter) || !destinatari) {
     console.warn(
       '[MAILER] Configurazione SMTP o ADMIN_NOTIFY_EMAIL mancante: richiesta salvata solo su DB.',
       { richiestaId: richiesta.id, utenteUid: utente.firebase_uid }
@@ -45,12 +46,27 @@ async function inviaNotificaCancellazione({ utente, richiesta }) {
     'Seguire docs/procedura-cancellazione.md entro 30 giorni.',
   ].join('\n');
 
-  await transporter.sendMail({
-    from: mittente,
-    to: destinatari,
-    subject: `[Flatly] Richiesta cancellazione account - ID ${richiesta.id}`,
-    text: testo,
-  });
+  const oggetto = `[Flatly] Richiesta cancellazione account - ID ${richiesta.id}`;
+
+  // Il piano gratuito di Render blocca le porte SMTP: in produzione si usa un'API HTTPS
+  if (apiKey) {
+    const risposta = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || 'onboarding@resend.dev',
+        to: destinatari.split(',').map((d) => d.trim()),
+        subject: oggetto,
+        text: testo,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!risposta.ok) {
+      throw new Error(`Invio email fallito (HTTP ${risposta.status})`);
+    }
+  } else {
+    await transporter.sendMail({ from: mittente, to: destinatari, subject: oggetto, text: testo });
+  }
 
   return { inviata: true };
 }

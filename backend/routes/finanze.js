@@ -179,6 +179,12 @@ router.post('/spese', verificaToken, verificaAppartenenza, async (req, res) => {
   if (!titolo || typeof titolo !== 'string' || !titolo.trim()) {
     return res.status(400).json({ errore: 'Il titolo della spesa è obbligatorio.' });
   }
+  if (titolo.trim().length > 150) {
+    return res.status(400).json({ errore: 'Il titolo non può superare 150 caratteri.' });
+  }
+  if (importo_centesimi > 100000000) {
+    return res.status(400).json({ errore: 'Importo troppo alto (massimo 1.000.000 €).' });
+  }
   if (!isDataValida(data)) {
     return res.status(400).json({ errore: 'Inserisci una data valida (formato AAAA-MM-GG).' });
   }
@@ -316,6 +322,27 @@ router.delete('/spese/:id', verificaToken, verificaAppartenenza, async (req, res
       });
     }
 
+    // Una spesa che coinvolge un ex coinquilino non si può eliminare:
+    // cambierebbe un saldo già chiuso e la somma dei saldi non sarebbe più zero
+    const exMembri = await pool.query(
+      `SELECT 1
+       FROM (
+         SELECT pagatore_uid AS uid FROM spese WHERE id = $1
+         UNION
+         SELECT utente_uid FROM spese_beneficiari WHERE spesa_id = $1
+       ) coinvolti
+       WHERE uid NOT IN (
+         SELECT utente_uid FROM membri_appartamento WHERE appartamento_id = $2
+       )
+       LIMIT 1`,
+      [spesaId, req.appartamento.id]
+    );
+    if (exMembri.rows.length > 0) {
+      return res.status(409).json({
+        errore: 'Non puoi eliminare una spesa che coinvolge un ex coinquilino.',
+      });
+    }
+
     await pool.query('DELETE FROM spese WHERE id = $1 AND appartamento_id = $2', [
       spesaId,
       req.appartamento.id,
@@ -364,6 +391,9 @@ router.post('/rimborsi', verificaToken, verificaAppartenenza, async (req, res) =
   }
   if (!Number.isInteger(importo_centesimi) || importo_centesimi <= 0) {
     return res.status(400).json({ errore: 'L’importo del rimborso deve essere un numero intero positivo in centesimi.' });
+  }
+  if (importo_centesimi > 100000000) {
+    return res.status(400).json({ errore: 'Importo troppo alto (massimo 1.000.000 €).' });
   }
   if (!isDataValida(data)) {
     return res.status(400).json({ errore: 'Inserisci una data valida (formato AAAA-MM-GG).' });

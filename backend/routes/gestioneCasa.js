@@ -1,5 +1,5 @@
 const express = require('express');
-const crypto = require('node:crypto');
+const { generaCodiceInvito } = require('../utils/codiceInvito');
 const router = express.Router();
 const pool = require('../db/pool');
 const verificaToken = require('../middleware/verificaToken');
@@ -14,9 +14,6 @@ function verificaAdmin(req, res, next) {
   next();
 }
 
-function generaCodiceInvito() {
-  return crypto.randomBytes(4).toString('hex').toUpperCase();
-}
 
 // PATCH /api/appartamenti/mio - Rinomina l'appartamento (solo Admin)
 router.patch(
