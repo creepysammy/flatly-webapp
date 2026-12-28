@@ -145,7 +145,7 @@ Nella sezione **Gestione appartamento e account**, premi **Esci dall'Appartament
 
 ### Richiedere la cancellazione dell'account (GDPR)
 1. Premi **Richiedi cancellazione account** e conferma nella finestra di dialogo.
-2. Il sistema registra la richiesta (notificando gli amministratori via e-mail, ove SMTP sia configurato) e mostra il messaggio di presa in carico entro **30 giorni**.
+2. Il sistema registra la richiesta (notificando gli amministratori via e-mail tramite Resend/SMTP) e mostra il messaggio di presa in carico entro **30 giorni**.
 3. Il pulsante resta disabilitato per evitare invii duplicati. Gli amministratori procedono poi manualmente alla rimozione del profilo e all'anonimizzazione dei dati personali nello storico delle spese senza alterare i saldi.
 
 ---

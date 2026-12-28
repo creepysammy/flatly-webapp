@@ -58,11 +58,11 @@ I flussi principali sono stati verificati manualmente da smartphone e computer u
 ## 4. Prestazioni, disponibilità e integrità (`RNF2.1`, `RNF2.2`, `RNF3.1`, `RNF3.2`)
 
 - **`RNF2.1` (Caricamento Home < 2 s nel 95% dei casi):** tempo osservato manualmente **poco superiore a 1 s** (grazie all'endpoint aggregato `GET /api/dashboard` e compressione HTTP) — **Superato**.
-- **`RNF2.2` (Salvataggio < 2 s e aggiornamento 15–30 s):** persistenza e sincronizzazione periodica via *polling* ogni **20 s** verificate manualmente con esito positivo — **Superato**.
+- **`RNF2.2` (Salvataggio < 2 s e aggiornamento 15–30 s):** persistenza e sincronizzazione periodica via *polling* ogni **20 s** verificate manualmente. Misura puntuale su `POST /api/spese` (28/12/2026, 23:04 GMT): **`201 Created`**, TTFB **`155,76 ms`**, totale **`158,01 ms`** — **Superato**.
 - **`RNF3.1` (Disponibilità ≥ 99% mensile):** monitoraggio **UptimeRobot** sul servizio pubblicato:
-  - Vista 30 giorni: **53,854%**
-  - Vista 7 giorni: **57,415%**
-  - **Causa:** sospensione automatica dopo 15 minuti di inattività del piano gratuito di Render (*cold start* / timeout dei ping). Non si tratta di un difetto del codice; è risolvibile attivando un piano a pagamento.
+  - Incidente rilevato: **`502 Bad Gateway`** dal 14 al 23 dicembre 2026 (9 giorni, 6h 32m).
+  - Ultime 24 ore: **99,292%** (1 incidente di 10m 12s).
+  - Consumo **Neon**: **72,74 CU-ore** dal 7 dicembre su 100 mensili gratuite. Il monitor è stato spostato da `/api/health` alla pagina iniziale (`/`) per permettere la sospensione del database in assenza di traffico.
   - **Esito:** **Non superato**.
 - **`RNF3.2` (Integrità transazionale su caduta di rete):**
   - Verificato (con suite automatica `node:test`) che il doppio invio con la stessa `chiave_richiesta` non duplica spese, rimborsi, voti o completamenti e mantiene la somma dei saldi sempre pari a `0`.
@@ -86,8 +86,8 @@ I flussi principali sono stati verificati manualmente da smartphone e computer u
 | RNF1.2 | Esaurito / turno completato ≤ 4 tocchi | **2–4 tocchi** (esaurito), **3 tocchi** (turno) | Superato |
 | RNF1.3 | Layout 360–1920 px senza scroll orizzontale | Visualizzazione corretta su smartphone e desktop | Superato |
 | RNF2.1 | Home < 2 s (95% dei casi) | Caricamento osservato poco > **1 s** | Superato |
-| RNF2.2 | Salvataggio < 2 s; polling 15–30 s | Verificato (polling ogni **20 s**) | Superato |
-| RNF3.1 | Disponibilità ≥ 99% mensile | **53,854%** (30 gg) / **57,415%** (7 gg) — limite Render free | Non superato |
+| RNF2.2 | Salvataggio < 2 s; polling 15–30 s | `POST /api/spese` in **158,01 ms** (TTFB 155,76 ms); polling **20 s** | Superato |
+| RNF3.1 | Disponibilità ≥ 99% mensile | `502` dal 14 al 23 dic; **99,292%** ultime 24h; **72,74 CU-h** Neon | Non superato |
 | RNF3.2 | Nessun duplicato / errore saldi se cade la rete | Idempotenza verificata; caduta rete non simulata direttamente | Parzialmente superato |
 | RNF4.1 | HTTPS e password cifrate | Render HTTPS + Firebase Authentication | Superato |
 | RNF4.2 | Isolamento dati tra appartamenti | Accessi esterni bloccati (`403`) | Superato |

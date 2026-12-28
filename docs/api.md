@@ -298,7 +298,8 @@ Salva la spesa e le relative quote in un'unica transazione SQL. Tutti gli import
 ---
 
 ## 10. Elimina una spesa
-Elimina una spesa e le relative quote. Consentito solo a chi ha inserito la spesa o all'Amministratore della casa.
+Elimina una spesa e le relative quote. Consentito solo a chi ha inserito la spesa o all'Amministratore della casa. Non è consentita l'eliminazione di spese che coinvolgono un ex membro della casa.
+
 
 - **Metodo e URL:** `DELETE /api/spese/:id`
 - **Autenticazione:** Sì (Token Firebase + appartenenza alla casa)
@@ -314,7 +315,9 @@ Elimina una spesa e le relative quote. Consentito solo a chi ha inserito la spes
   - `401 Unauthorized`: token mancante o non valido.
   - `403 Forbidden`: utente senza casa oppure non autorizzato a eliminare quella spesa.
   - `404 Not Found`: spesa inesistente o appartenente a un'altra casa.
+  - `409 Conflict`: impossibile eliminare una spesa che coinvolge un ex membro della casa.
   - `500 Internal Server Error`: errore interno del server.
+
 
 ---
 
@@ -836,7 +839,8 @@ Permette all'Amministratore di cambiare il nome dell'appartamento.
 ---
 
 ## 30. Rigenera codice invito (solo Admin)
-Genera un nuovo codice invito univoco a 8 caratteri esadecimali invalidando immediatamente il precedente.
+Genera un nuovo codice invito univoco nel formato `FLT-XXXXXX` invalidando immediatamente il precedente.
+
 
 - **Metodo e URL:** `POST /api/appartamenti/mio/rigenera-codice`
 - **Autenticazione:** Sì (Token Firebase + appartenenza alla casa + ruolo `admin`)
@@ -845,7 +849,7 @@ Genera un nuovo codice invito univoco a 8 caratteri esadecimali invalidando imme
 {
   "id": 1,
   "nome": "Casa Navigli",
-  "codice_invito": "9F8E7D6C"
+  "codice_invito": "FLT-9F8E7D"
 }
 ```
 - **Errori possibili:**
@@ -902,7 +906,7 @@ Permette all'Amministratore di rimuovere un altro membro dello stesso appartamen
 ---
 
 ## 33. Richiedi cancellazione account
-Salva la richiesta in `richieste_cancellazione` (`stato: "in_attesa"`) e invia una notifica email agli amministratori tramite SMTP/Nodemailer. Funziona anche se l'utente è già uscito dalla casa; se l'invio dell'email fallisce, la richiesta resta comunque salvata.
+Salva la richiesta in `richieste_cancellazione` (`stato: "in_attesa"`) e invia una notifica email agli amministratori tramite API HTTPS di Resend (se `RESEND_API_KEY` è configurata) oppure SMTP/Nodemailer.
 
 - **Metodo e URL:** `POST /api/utenti/me/cancellazione`
 - **Autenticazione:** Sì (Token Firebase)
