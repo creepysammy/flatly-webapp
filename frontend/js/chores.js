@@ -6,6 +6,7 @@ import { apiFetch } from "./api.js";
 import { verificaAccesso } from "./auth-guard.js";
 import { avviaPolling } from "./polling.js";
 import { inizializzaNav, aggiornaBadgeNav } from "./nav.js";
+import { ricaricaNotifiche, fermaNotifiche } from "./notifications.js";
 
 const RICORRENZE_LABEL = {
   giornaliera: "Giornaliera",
@@ -50,8 +51,8 @@ let storicoCache = [];
 let pollingController = null;
 let feedbackTimer = null;
 
-// Chiavi anti-duplicato per il completamento (mantenute in caso di retry di rete)
-const chiaviCompletamento = new Map(); // faccendaId -> uuid
+// Chiavi anti-duplicato per il completamento (RNF3.2)
+const chiaviCompletamento = new Map();
 const completamentiInCorso = new Set();
 
 function mostraFeedback(testo, tipo = "success") {
@@ -107,10 +108,7 @@ function formattaTempoRelativo(isoScadenza, scaduta) {
   if (giorni > 0) durata = `${giorni}g ${ore % 24}h`;
   else if (ore > 0) durata = `${ore}h ${absMin % 60}m`;
 
-  if (scaduta || diffMs <= 0) {
-    return `Scaduta da ${durata}`;
-  }
-  return `Scade tra ${durata}`;
+  return scaduta || diffMs <= 0 ? `Scaduta da ${durata}` : `Scade tra ${durata}`;
 }
 
 function isInScadenza(faccenda) {
@@ -249,19 +247,38 @@ function renderizzaTurni() {
       li.appendChild(desc);
     }
 
+    // Persona di turno oggi evidenziata in grande
     const assegnatario = [f.assegnatario_nome, f.assegnatario_cognome]
       .filter(Boolean)
       .join(" ")
       .trim();
     const isMioTurno = f.assegnatario_uid === mioUid;
 
+    const turnoBox = document.createElement("div");
+    turnoBox.className = "turno-highlight";
+    if (f.scaduta) {
+      turnoBox.classList.add("turno-scaduto");
+    } else if (isMioTurno) {
+      turnoBox.classList.add("turno-mio");
+    }
+
+    const turnoLabel = document.createElement("span");
+    turnoLabel.className = "turno-highlight-label";
+    turnoLabel.textContent = isMioTurno ? "Di turno oggi (tocca a te)" : "Di turno oggi";
+
+    const turnoNome = document.createElement("strong");
+    turnoNome.className = "turno-highlight-nome";
+    turnoNome.textContent = assegnatario || "Coinquilino";
+
+    turnoBox.appendChild(turnoLabel);
+    turnoBox.appendChild(turnoNome);
+    li.appendChild(turnoBox);
+
     const meta = document.createElement("div");
     meta.className = "voce-meta";
-    meta.textContent = `Di turno: ${assegnatario || "coinquilino"}${
-      isMioTurno ? " (tu)" : ""
-    } · ${formattaTempoRelativo(f.data_scadenza, f.scaduta)} (${formattaDataOra(
+    meta.textContent = `${formattaTempoRelativo(f.data_scadenza, f.scaduta)} · Scadenza: ${formattaDataOra(
       f.data_scadenza
-    )})`;
+    )}`;
     li.appendChild(meta);
 
     if (f.ultimo_completamento_il) {
@@ -287,7 +304,7 @@ function renderizzaTurni() {
     btnCompleta.type = "button";
     btnCompleta.className = "btn btn-small";
     if (f.puo_completare) {
-      btnCompleta.textContent = "Completa e passa turno";
+      btnCompleta.textContent = "Contrassegna come Completato";
       btnCompleta.addEventListener("click", () => completaFaccenda(f, btnCompleta));
     } else {
       btnCompleta.textContent = "Non è il tuo turno";
@@ -358,7 +375,7 @@ async function completaFaccenda(faccenda, bottone) {
   completamentiInCorso.add(faccenda.id);
   const testoOriginale = bottone.textContent;
   bottone.disabled = true;
-  bottone.textContent = "Salvataggio...";
+  bottone.textContent = "Un attimo...";
 
   try {
     const ris = await apiFetch(`/api/faccende/${faccenda.id}/completa`, {
@@ -402,6 +419,7 @@ async function completaFaccenda(faccenda, bottone) {
   } finally {
     completamentiInCorso.delete(faccenda.id);
     await caricaFaccende();
+    ricaricaNotifiche();
   }
 }
 
@@ -419,6 +437,7 @@ async function eliminaFaccenda(faccenda, bottone) {
     chiaviCompletamento.delete(faccenda.id);
     mostraFeedback(`"${faccenda.nome}" eliminata.`, "success");
     await caricaFaccende();
+    ricaricaNotifiche();
   } catch (err) {
     bottone.disabled = false;
     mostraFeedback(
@@ -462,7 +481,7 @@ async function creaFaccenda(e) {
   }
 
   btnSalvaFaccenda.disabled = true;
-  btnSalvaFaccenda.textContent = "Creazione...";
+  btnSalvaFaccenda.textContent = "Un attimo...";
 
   try {
     await apiFetch("/api/faccende", {
@@ -474,6 +493,7 @@ async function creaFaccenda(e) {
     aggiornaControlliVista();
     mostraFeedback(`Faccenda "${nome}" creata e assegnata a te.`, "success");
     await caricaFaccende();
+    ricaricaNotifiche();
   } catch (err) {
     mostraErroreModale(
       err?.message || "Errore durante la creazione della faccenda."
@@ -525,6 +545,7 @@ function collegaEventi() {
   btnLogout.addEventListener("click", async () => {
     try {
       pollingController?.stop();
+      fermaNotifiche();
       await signOut(auth);
       window.location.replace("index.html");
     } catch {
@@ -537,7 +558,7 @@ async function init() {
   const sessione = await verificaAccesso({ richiediCasa: true });
   if (!sessione) return;
 
-    const utente = sessione.profilo || sessione.utente || sessione;
+  const utente = sessione.profilo || sessione.utente || sessione;
   mioUid = utente?.firebase_uid || auth.currentUser?.uid || null;
 
   inizializzaNav("faccende");
