@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +19,6 @@
     "firebase-admin": "^14.5.1",
     "nodemailer": "^11.4.1",
     "pg": "^8.23.1"
-  },
-  "test": "node --test tests/*.test.js"
+  }
+
 }
