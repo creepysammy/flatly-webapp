@@ -1,6 +1,6 @@
 # Schema del Database – Flatly (PostgreSQL)
 
-Schema relazionale aggiornato alla Settimana 5 Schema completo (`backend/db/schema.sql`).
+Schema relazionale aggiornato alla Settimana 6 – Schema completo (`backend/db/schema.sql`, **13 tabelle**).
 
 ## Diagramma ER
 
@@ -17,11 +17,14 @@ erDiagram
     appartamenti {
         serial id PK
         varchar nome
+        varchar indirizzo
         varchar codice_invito UK
         varchar creato_da FK
+        timestamptz creato_il
     }
 
     membri_appartamento {
+        serial id PK
         int appartamento_id FK
         varchar utente_uid UK,FK
         varchar ruolo
@@ -92,7 +95,7 @@ erDiagram
         timestamptz votato_il
     }
 
-        faccende {
+    faccende {
         serial id PK
         int appartamento_id FK
         varchar nome
@@ -112,6 +115,12 @@ erDiagram
         varchar chiave_richiesta UK
     }
 
+    richieste_cancellazione {
+        serial id PK
+        varchar utente_uid FK
+        timestamptz richiesta_il
+        varchar stato
+    }
 
     utenti ||--o| membri_appartamento : "appartiene a (max 1 casa)"
     appartamenti ||--o{ membri_appartamento : "contiene"
@@ -139,14 +148,9 @@ erDiagram
     faccende ||--o{ faccende_completamenti : "registra storico"
     utenti ||--o{ faccende_completamenti : "completa"
 
+    utenti ||--o{ richieste_cancellazione : "richiede cancellazione"
 ```
 
 ## Scelte progettuali e vincoli principali
-- **Importi in centesimi interi:** `spese.importo_centesimi`, `spese_beneficiari.quota_centesimi` e `rimborsi.importo_centesimi` usano `INTEGER` con vincoli `CHECK` per eliminare errori di arrotondamento.
-- **Saldi calcolati, non salvati:** non esiste una colonna `saldo`; viene ricavato via query da `spese`, `spese_beneficiari` e `rimborsi`.
-- **Un utente = una casa:** `membri_appartamento.utente_uid` è `UNIQUE`.
-- **Idempotenza (`RNF3.2`):** `chiave_richiesta` è `UNIQUE` su `spese`, `rimborsi` e `voti`.
-- **Lista della spesa integrata:** i prodotti "Da Comprare" sono le righe di `inventario` con `stato = 'esaurito'`; l'indice univoco su `(appartamento_id, LOWER(TRIM(nome_prodotto)))` impedisce duplicati case-insensitive nella stessa casa.
-- **Voto unico garantito dal DB:** la chiave primaria composta `(sondaggio_id, utente_uid)` su `voti` impedisce il doppio voto.
-- **Idempotenza completamento faccende:** `faccende_completamenti.chiave_richiesta` è `UNIQUE NOT NULL` per evitare doppi passaggi di turno in caso di ritentativi di rete.
-- **Indici prestazionali (`RNF2.1`):** indici dedicati su `appartamento_id`, `utente_uid`, `assegnatario_uid` e `faccenda_id` per velocizzare le query aggregate di dashboard, notifiche e saldi.
+- **Importi in centesimi interi:** `spese.importo_centesimi` (`> 0`), `spese_beneficiari.quota_centesimi` (`>= 0`) e `rimborsi.importo_centesimi` (`> 0`) usano `INTEGER` con vincoli `CHECK` per evitare errori di arrotondamento; su `rimborsi` il vincolo `CHECK (da_uid <> a_uid)` impedisce rimborsi verso se stessi.
+- **Saldi calcolati, non salvati:**
