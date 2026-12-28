@@ -1,6 +1,6 @@
-// js/nav.js - Barra di navigazione inferiore condivisa (Settimana 5 - completa)
+// js/nav.js - Barra di navigazione inferiore + campanella notifiche (Settimana 5)
 
-import { apiFetch } from "./api.js";
+import { inizializzaNotifiche } from "./notifications.js";
 
 const VOCI_NAV = [
   {
@@ -89,17 +89,6 @@ export function aggiornaBadgeNav(conteggi = {}) {
   }
 }
 
-async function caricaBadgeSilenzioso() {
-  try {
-    const dati = await apiFetch("/api/notifiche");
-    if (dati?.conteggi) {
-      aggiornaBadgeNav(dati.conteggi);
-    }
-  } catch {
-    // Non blocca mai la navigazione in caso di errore temporaneo
-  }
-}
-
 export function inizializzaNav(paginaAttiva = "", opzioni = {}) {
   const { fetchBadge = true } = opzioni;
 
@@ -154,7 +143,8 @@ export function inizializzaNav(paginaAttiva = "", opzioni = {}) {
     document.body.classList.add("has-bottom-nav");
   }
 
-  if (fetchBadge) {
-    caricaBadgeSilenzioso();
-  }
+  inizializzaNotifiche({
+    onUpdate: aggiornaBadgeNav,
+    fetchIniziale: fetchBadge,
+  });
 }

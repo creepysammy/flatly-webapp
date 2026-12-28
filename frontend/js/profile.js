@@ -310,7 +310,7 @@ async function init() {
   const sessione = await verificaAccesso({ richiediCasa: true });
   if (!sessione) return;
 
-  inizializzaNav("profilo", { fetchBadge: false });
+  inizializzaNav("profilo");
 
   const utente = sessione.profilo || sessione.utente || sessione;
   mioUid = utente?.firebase_uid || auth.currentUser?.uid || null;

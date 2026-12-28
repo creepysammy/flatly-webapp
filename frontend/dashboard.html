@@ -15,7 +15,7 @@
         <p id="saluto-utente" class="subtitle">Caricamento dati in corso...</p>
       </div>
       <div class="header-actions">
-        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci</button>
+        <button type="button" id="btn-logout" class="btn btn-auto btn-secondary">Esci dall'account</button>
       </div>
     </header>
 
@@ -45,6 +45,18 @@
         </p>
       </section>
 
+      <!-- I tuoi turni con completamento diretto (RNF1.2) -->
+      <section class="section-card" id="sezione-tuoi-turni">
+        <div class="section-head">
+          <h2>I tuoi turni</h2>
+          <a href="faccende.html" class="meta-text link-inline">Tutte le faccende &rarr;</a>
+        </div>
+        <ul id="lista-tuoi-turni" class="turni-home-list"></ul>
+        <p id="tuoi-turni-vuoto" class="empty-state" style="display: none;">
+          Nessuna faccenda assegnata a te al momento.
+        </p>
+      </section>
+
       <!-- Notifiche in-app -->
       <section class="section-card" id="sezione-notifiche">
         <div class="section-head">
@@ -67,16 +79,16 @@
             <span id="kpi-saldo-dettaglio" class="meta-text"></span>
           </a>
 
+          <a href="faccende.html" class="kpi-card">
+            <span class="kpi-label">I tuoi turni</span>
+            <strong id="kpi-turni-count" class="kpi-value">0</strong>
+            <span id="kpi-turni-dettaglio" class="meta-text"></span>
+          </a>
+
           <a href="sondaggi.html" class="kpi-card">
             <span class="kpi-label">Sondaggi attivi</span>
             <strong id="kpi-sondaggi" class="kpi-value">0</strong>
             <span id="kpi-sondaggi-dettaglio" class="meta-text"></span>
-          </a>
-
-          <a href="faccende.html" class="kpi-card">
-            <span class="kpi-label">Le tue prossime faccende</span>
-            <ul id="kpi-faccende-lista" class="kpi-list"></ul>
-            <span id="kpi-faccende-vuoto" class="meta-text" style="display: none;">Nessuna faccenda assegnata.</span>
           </a>
 
           <a href="inventario.html" class="kpi-card">
@@ -87,7 +99,7 @@
         </div>
       </section>
 
-      <!-- Moduli della casa (tutti attivi) -->
+      <!-- Moduli della casa -->
       <section class="section-card">
         <h2>Moduli della casa</h2>
         <div class="moduli-grid">
