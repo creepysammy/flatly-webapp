@@ -1440,7 +1440,7 @@ a.notifica-body:hover {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -1515,7 +1515,8 @@ a.notifica-body:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 12px;
+  gap: 16px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   font-size: 0.88rem;
   font-weight: 700;
@@ -1526,6 +1527,7 @@ a.notifica-body:hover {
   font-weight: 600;
   color: var(--primary-color);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .bell-dropdown-header a:hover {
@@ -1690,6 +1692,112 @@ a.bell-item-link:hover {
   line-height: 1.25;
 }
 
+/* ---------- Settimana 6: Profilo, Rimozione membri, Uscita casa e Cancellazione ---------- */
+
+.membro-row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.membro-info {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.membro-saldo {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.membro-saldo:not(.credito):not(.debito) {
+  color: var(--text-muted);
+}
+
+.membro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.membro-nota-blocco {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: #f1f5f9;
+}
+
+.admin-danger-row {
+  gap: 10px;
+}
+
+.danger-zone-card {
+  border-color: #fecaca;
+}
+
+.danger-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.danger-title {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.danger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+.btn-danger-outline {
+  background-color: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--danger-bg);
+}
+
+.btn-danger-outline:disabled {
+  border-color: var(--border);
+  color: var(--text-muted);
+  background-color: #f8fafc;
+}
+
+.zona-msg {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.zona-msg-link {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-info-box {
+  border: 1px solid #93c5fd;
+  background-color: #eff6ff;
+  color: #1e40af;
+}
+
 @media (min-width: 768px) {
   .bell-dropdown {
     position: absolute;
@@ -1698,5 +1806,16 @@ a.bell-item-link:hover {
     right: 0;
     width: 320px;
     max-width: none;
+  }
+
+  .danger-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  .danger-item .zona-msg {
+    grid-column: 1 / -1;
   }
 }
