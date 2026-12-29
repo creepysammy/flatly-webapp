@@ -4,7 +4,7 @@ Verifica del requisito non funzionale **`RNF5.1`**: *l'applicazione deve funzion
 
 - **URL verificato:** [https://flatly-webapp.onrender.com](https://flatly-webapp.onrender.com)
 - **Responsabile verifiche:** Alessandro Piepoli (Utente A)
-- **Esito complessivo `RNF5.1`:** **Superato** (come riportato nella Tabella 10 della Relazione Finale di Progetto).
+- **Esito complessivo `RNF5.1`:** **Superato**.
 
 ---
 
@@ -17,7 +17,7 @@ Verifica del requisito non funzionale **`RNF5.1`**: *l'applicazione deve funzion
 | **Mozilla Firefox** | Ultime 2 versioni stabili | OK | OK | OK | OK | OK | OK | OK | OK | **Superato** |
 | **Microsoft Edge** | Ultime 2 versioni stabili | OK | OK | OK | OK | OK | OK | OK | OK | **Superato** |
 
-*(Se vuoi tracciare il numero di build preciso di ciascun test prima della consegna, puoi aggiungere una colonna `OS / Build` con i dettagli del dispositivo effettivamente usato.)*
+
 
 ---
 

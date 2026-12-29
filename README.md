@@ -20,12 +20,14 @@ Applicazione web mobile-first per coordinare spese, saldi, rimborsi, inventario,
 - **Database:** PostgreSQL (`backend/db/schema.sql`, **13 tabelle** e indici applicati automaticamente al primo avvio), in Docker in locale e su **Neon** in produzione
 - **Autenticazione:** Firebase Authentication (provider Email/Password; verifica token lato server con `firebase-admin`)
 - **Deploy:** Docker + **Render** (HTTPS) + **Neon** (PostgreSQL)
+- **Email:** Nodemailer (SMTP in locale) e [Resend](https://resend.com) (API HTTPS in produzione su Render)
 
 ## Prerequisiti
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - [Node.js LTS](https://nodejs.org/) (per eventuali comandi locali)
 - Un progetto Firebase con provider **Email/Password** attivo e chiave di servizio (`firebase-admin`)
 - *(Opzionale)* Credenziali SMTP per l'invio reale delle notifiche e-mail di richiesta cancellazione account (`RNF4.3`)
+- Un account **Resend** (con relativa API key) se si vuole attivare l'invio delle email di cancellazione account in produzione su Render.
 
 ## Struttura delle cartelle
 ```text
@@ -56,7 +58,8 @@ flatly-webapp/
 │   │   ├── spese.js                                # Divisione equa (resto deterministico) e personalizzata
 │   │   ├── faccende.js                             # Calcolo scadenze e rotazione membri
 │   │   ├── uscita.js                               # Logica transazionale condivisa di uscita/rimozione
-│   │   └── mailer.js                               # Invio notifiche SMTP resiliente (nodemailer)
+│   │   ├── mailer.js                               # Invio notifiche SMTP resiliente (nodemailer)
+|   |   └── codiceInvito.js                         # Genera il codice invito per coinquilini
 │   ├── Dockerfile
 │   ├── index.js                                    # Entrypoint Express (con compressione HTTP)
 │   └── package.json
@@ -126,6 +129,9 @@ Copia `.env.example` in `.env` nella root del progetto (`.env` è escluso da Git
 | `SMTP_PASS` | Password SMTP / Password per le app del mittente |
 | `SMTP_FROM` | Mittente visibile nelle notifiche (facoltativo; se vuoto usa `SMTP_USER`) |
 | `ADMIN_NOTIFY_EMAIL` | Uno o più indirizzi (separati da virgola) che ricevono le richieste di cancellazione |
+| `RESEND_API_KEY` | Chiave API di Resend per inviare email via HTTPS su Render (dove le porte SMTP sono bloccate) | Sì (in produzione su Render) |
+| `RESEND_FROM` | Mittente email personalizzato per Resend (es. `Flatly <noreply@tuodominio.it>`) | Facoltativa |
+
 
 > Se le variabili `SMTP_*` o `ADMIN_NOTIFY_EMAIL` non sono configurate (o il server SMTP non risponde), la richiesta di cancellazione viene comunque salvata su PostgreSQL e l'errore viene registrato nei log del server.
 
@@ -161,7 +167,7 @@ Oltre ai test automatici lato server, la validazione Front-End documentata in [`
 - **Efficienza d'uso (`RNF1.2`):** prodotto esaurito segnalato in **2 tocchi** (già registrato) o **4 tocchi** (nuovo); completamento turno in **3 tocchi** dalla schermata principale (≤ 4 interazioni).
 - **Responsività (`RNF1.3`):** verifica layout tra `360 px` e `1920 px` senza scorrimento orizzontale e senza perdita di funzionalità.
 - **Compatibilità browser (`RNF5.1`):** test manuali superati sulle ultime due versioni stabili di Google Chrome, Apple Safari, Mozilla Firefox e Microsoft Edge.
-- **Disponibilità e rete (`RNF3.1` / `RNF3.2`):** `RNF3.1` sotto la soglia del 99% per lo spegnimento automatico dopo 15 minuti del piano gratuito di Render (*cold start*); per `RNF3.2` è verificata l'idempotenza lato server, mentre la caduta improvvisa di rete non è stata simulata direttamente.
+- **Nota su `RNF3.1` (disponibilità):** la soglia del 99% non è raggiunta, principalmente per un incidente `502 Bad Gateway` registrato dal 14 al 23 dicembre 2026. Il monitor UptimeRobot punta ora alla pagina iniziale (`/`) e non a `/api/health`, così il database Neon può sospendersi nei periodi di inattività (di conseguenza il monitor non controlla più direttamente il database).
 
 ## Documentazione
 - **Contratto API (33 endpoint):** [`docs/api.md`](docs/api.md)

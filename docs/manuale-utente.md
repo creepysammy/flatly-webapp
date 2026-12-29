@@ -47,7 +47,7 @@ Pagine coinvolte: `register.html`, `index.html`, `privacy.html`.
 ## 3. Creazione o ingresso in un appartamento
 Pagina coinvolta: `setup-casa.html`. Ogni utente può appartenere **al massimo a un appartamento** alla volta.
 
-- **Creare una nuova casa:** inserisci il nome dell'appartamento (e l'indirizzo facoltativo) e conferma. Diventerai automaticamente l'**Amministratore** e verrà generato un **codice invito di 6 caratteri** da condividere con i coinquilini.
+- **Creare una nuova casa:** inserisci il nome dell'appartamento (e l'indirizzo facoltativo) e conferma. Diventerai automaticamente l'**Amministratore** e verrà generato un **codice invito nel formato `FLT-XXXXXX`** da condividere con i coinquilini.
 - **Unirsi a una casa esistente:** inserisci il codice invito fornito dall'Amministratore e conferma.
   - *Sicurezza:* per impedire tentativi ripetuti di indovinare il codice, sono consentiti al massimo **10 tentativi ogni 15 minuti**.
 
@@ -152,6 +152,6 @@ Nella sezione **Gestione appartamento e account**, premi **Esci dall'Appartament
 
 ## 10. Risoluzione dei problemi frequenti
 - **La pagina impiega diversi secondi ad aprirsi:** sul piano gratuito di Render è normale dopo 15 minuti di inattività (*cold start*). Attendi il completamento del caricamento e, se necessario, aggiorna la pagina.
-- **Il codice invito non viene accettato:** verifica di aver inserito correttamente i 6 caratteri e che l'Amministratore non abbia rigenerato il codice. Dopo 10 tentativi errati, attendi 15 minuti prima di riprovare.
+- **Il codice invito non viene accettato:** verifica di aver inserito correttamente l'intero codice invito nel formato **`FLT-XXXXXX`** e che l'Amministratore non abbia rigenerato il codice. Dopo 10 tentativi errati, attendi 15 minuti prima di riprovare.
 - **Impossibile uscire dalla casa o rimuovere un coinquilino:** controlla `spese.html` e registra i rimborsi necessari per portare il saldo esattamente a `0,00 €`.
 - **Assenza di connessione o errore del server:** verifica la tua rete e riprova. In caso di doppio invio accidentale di spese, rimborsi, voti o completamenti, l'app riconosce la chiave univoca e non duplica i dati.

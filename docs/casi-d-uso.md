@@ -88,8 +88,8 @@ Documentazione dei **13 casi d'uso principali** del sistema **Flatly**, coerente
 - **Pagine / API:** `setup-casa.html`, `profilo.html` → `POST /api/appartamenti`, `POST /api/appartamenti/entra`, `POST /api/appartamenti/mio/esci`.
 - **Precondizioni:** utente autenticato (`Crea`/`Entra`: privo di casa; `Esci`: membro di una casa).
 - **Flusso principale:**
-  - *Creazione:* l'utente inserisce nome (e indirizzo opzionale); il server crea la casa, genera un codice invito univoco di 6 caratteri e assegna il ruolo `admin`.
-  - *Ingresso:* l'utente inserisce il codice invito di 6 caratteri e viene associato come `membro`.
+  - *Creazione:* l'utente inserisce nome (e indirizzo opzionale); il server crea la casa, genera un codice invito FLT-XXXXXX e assegna il ruolo `admin`.
+  - *Ingresso:* l'utente inserisce il codice invito FLT-XXXXXX e viene associato come `membro`.
   - *Uscita:* da `profilo.html` l'utente conferma l'uscita; se il saldo netto è esattamente `0`, il server lo rimuove, riassegna le eventuali faccende al membro successivo, promuove il membro entrato per primo se era l'ultimo `admin` ed elimina la casa se era l'ultimo membro.
 - **Eccezioni:**
   - *Codice errato o tentativi eccessivi:* `404` oppure `429 Too Many Requests` (limite 10 tentativi ogni 15 minuti).
